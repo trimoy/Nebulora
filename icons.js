@@ -20,8 +20,8 @@ const ICON_PATHS = {
 
   // Cuaca (sesuai 01_Pill_Cuaca_Jam_Laptop_HP_4_Waktu_Nebulora.jpg)
   sun: `<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>`,
-  sunrise: `<path d="M12 4.5v2.5M6.3 7.3l1.6 1.6M17.7 7.3l-1.6 1.6M3 16h18M7.5 16a4.5 4.5 0 0 1 9 0M6 19h12M9.5 21.5h5"/>`,
-  sunset: `<path d="M12 8.5V6M6.3 9.3l1.6 1.6M17.7 9.3l-1.6 1.6M3 16h18M7.5 16a4.5 4.5 0 0 1 9 0M6 19h12"/>`,
+  sunrise: `<path d="M12 3v5M9.5 5.5 12 3l2.5 2.5M4.5 14l1.4 1.4M19.5 14l-1.4 1.4M3 18h18M7.5 18a4.5 4.5 0 0 1 9 0M7 21h10"/>`,
+  sunset: `<path d="M12 3v5M9.5 6.2 12 8.7l2.5-2.5M4.5 13.5l1.4 1.4M19.5 13.5l-1.4 1.4M3 17.5h18M7.5 17.5a4.5 4.5 0 0 1 9 0M6 20.5c1.5-.8 3-.8 4.5 0s3 .8 4.5 0 3-.8 3 0"/>`,
   partlyCloudy: `<path d="M12 3.2v1.6M5.8 5.8l1.2 1.2M18.2 5.8 17 7M3.5 11.5h1.5"/><path d="M9.5 11.6a3.5 3.5 0 0 1 6.7-1.1"/><path d="M7.8 18.8h8.9a3.2 3.2 0 0 0 .3-6.4 4.5 4.5 0 0 0-8.6-1.2 3.8 3.8 0 0 0-.6 7.6Z"/>`,
   moonStars: `<path d="M19.5 14.2A7.6 7.6 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7Z"/><path d="M16.5 4.8v2.4M15.3 6h2.4M19.5 8.8v1.4M18.8 9.5h1.4"/>`,
   cloud: `<path d="M7.2 18.5h9.6a3.7 3.7 0 0 0 .4-7.4 5 5 0 0 0-9.6-1.4 4.2 4.2 0 0 0-.4 8.8Z"/>`,
@@ -42,6 +42,7 @@ const ICON_PATHS = {
   copy: `<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>`,
   bell: `<path d="M6 8.5a6 6 0 0 1 12 0c0 6.2 2.5 7.5 2.5 7.5h-17S6 14.7 6 8.5Z"/><path d="M10.3 19.5a2 2 0 0 0 3.4 0"/>`,
   bellOff: `<path d="M13.73 21a2 2 0 0 1-3.46 0M18.63 13A17.89 17.89 0 0 1 18 8M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14M18 8a6 6 0 0 0-9.33-5M2 2l20 20"/>`,
+  stop: `<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>`,
   lock: `<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>`,
   mosque: `<path d="M4 20h16M6 20v-7a6 6 0 0 1 12 0v7M12 7V4M11 4.5h2M9.5 20v-3.5a2.5 2.5 0 0 1 5 0V20"/>`,
   refresh: `<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v5.5h-5.5"/>`,
@@ -59,11 +60,11 @@ const ICON_PATHS = {
   camera: `<path d="M21 18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3.2l1.6-2.2h4.4L15.8 7H19a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13.2" r="3.4"/>`,
   edit: `<path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/>`,
   save: `<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>`,
-  moodCalm: `<circle cx="12" cy="12" r="9"/><path d="M8.5 10.2c.6.8 1.4.8 2 0M13.5 10.2c.6.8 1.4.8 2 0M9 15.2c1.8 1.3 4.2 1.3 6 0"/>`,
-  moodHappy: `<circle cx="12" cy="12" r="9"/><path d="M9 9.5h.01M15 9.5h.01M8.2 14a4.2 4.2 0 0 0 7.6 0"/>`,
-  moodFocus: `<circle cx="12" cy="12" r="9"/><path d="M9 9.8h.01M15 9.8h.01M9 15h6"/>`,
-  moodGrateful: `<circle cx="12" cy="12" r="9"/><path d="M8.5 10.4c.5-.6 1.5-.6 2 0M13.5 10.4c.5-.6 1.5-.6 2 0M9 14.5c1.8 1.5 4.2 1.5 6 0"/>`,
-  moodTired: `<circle cx="12" cy="12" r="9"/><path d="M8.5 10.5h2M13.5 10.5h2M9.2 16a4 4 0 0 1 5.6 0"/>`,
+  // 4 ikon mood yang berbeda tegas (bukan wajah serupa)
+  moodCalm: `<path d="M19 5c-7 0-12.5 3.5-13.5 11.5C13.5 15.5 18 11 19 5Z"/><path d="M4.5 19.5c2.2-3 5.2-5.8 9-8"/>`,
+  moodHappy: `<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`,
+  moodFocus: `<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>`,
+  moodTired: `<path d="M19.5 14.5A7.4 7.4 0 0 1 9.5 4.5a7.7 7.7 0 1 0 10 10Z"/>`,
   grid: `<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>`
 };
 
@@ -95,8 +96,9 @@ export function getPhaseIconName(phase) {
   return "moonStars";
 }
 
-export function getPortalIconName(phase, idx) {
-  if (idx === 0) return phase === "senja" ? "sunset" : phase === "malam" ? "nebula" : "sparkle";
+// Ikon portal terikat ke identitas ruang (konsisten di semua 4 fase waktu)
+export function getPortalIconName(_phase, idx) {
+  if (idx === 0) return "sparkle";
   if (idx === 1) return "book";
   if (idx === 2) return "mountain";
   if (idx === 3) return "compass";

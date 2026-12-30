@@ -5,7 +5,7 @@
 <h1 align="center">Nebulora — Ruang Utama</h1>
 
 <p align="center">
-  <strong>Portal pengetahuan, ketenangan, dan alam Indonesia</strong> dengan sistem tema 4 waktu otomatis (Fajar, Siang, Senja, Malam), 100 kutipan terverifikasi, 105 gaya tipografi, cuaca langsung, jadwal salat, timer fokus, dan jurnal pribadi.
+  <strong>Portal pengetahuan, ketenangan, dan alam Indonesia</strong> dengan sistem tema 4 waktu 100% otomatis (Fajar, Siang, Senja, Malam), 100 kutipan terverifikasi, 105 gaya tipografi, 5 lanskap audio prosedural offline, cuaca langsung, jadwal salat akurat per zona waktu, timer fokus, dan jurnal pribadi.
 </p>
 
 <p align="center">
@@ -13,6 +13,7 @@
   <img alt="Kutipan" src="https://img.shields.io/badge/kutipan-100%20terverifikasi-F6B97E?style=flat-square&labelColor=0B1026" />
   <img alt="Tipografi" src="https://img.shields.io/badge/tipografi-105%20gaya-FCD3A1?style=flat-square&labelColor=0B1026" />
   <img alt="Teknologi" src="https://img.shields.io/badge/stack-HTML%20%C2%B7%20CSS%20%C2%B7%20ES%20Modules-6EE7B7?style=flat-square&labelColor=0B1026" />
+  <img alt="PWA" src="https://img.shields.io/badge/offline-Service%20Worker%20%2B%20WebP-38BDF8?style=flat-square&labelColor=0B1026" />
   <img alt="Privasi" src="https://img.shields.io/badge/data-100%25%20lokal%20(localStorage)-2C6E63?style=flat-square&labelColor=0B1026" />
 </p>
 
@@ -20,22 +21,24 @@
 
 ## Fitur Utama
 
-- **Animasi Pemandangan Hidup (`animations.css` & Canvas HiDPI)** — Splash screen orbit logo → bintang menyala → memudar halus, paralaks latar desktop (`±10px`), cahaya & debu bintang mengikuti kursor, *aurora drift*, kabut/awan bergerak, sinar matahari (*crepuscular rays*), pantulan cahaya air (*water shimmer*), **burung melintas** (Fajar/Siang/Senja), **bintang jatuh** & kunang-kunang (Malam), daun pinus melayang (Siang), animasi teks hero & pergantian kutipan (*blur-to-sharp* + *accent glow*), *portal swirl*, *orb halo & ripple*, serta *double-rim portal* 3 gelombang. Seluruh animasi dikontrol langsung lewat sakelar in-app **Animasi Alam** agar tetap berjalan lancar meski efek visual OS laptop dimatikan.
-- **Tema 4 Fase Waktu Otomatis (`Fajar`, `Siang`, `Senja`, `Malam`)** — Transisi latar *dual-layer crossfade* responsif (desktop & mobile) pada `04:30`, `07:00`, `16:30`, dan `18:30`, lengkap dengan burung/bintang jatuh saat berpindah fase serta palet *glassmorphism* dinamis.
-- **100 Kutipan Terverifikasi (`q001`–`q100`) & 105 Gaya Tipografi** — Kurasi kutipan tokoh dunia dan Nusantara dalam 6 kategori lengkap dengan sorotan `accentKeyword`, ornamen tipografi sesuai katalog `styleId 1–105`, tombol navigasi/acak/favorit/salin, serta modal **Perpustakaan Kutipan** untuk mencari dan memfilter.
-- **Carousel 5 Portal & Atlas 2 Tingkat** — Mendukung klik panah, indikator titik, tombol panah keyboard, dan gestur *swipe* layar sentuh:
+- **Animasi Pemandangan Hidup (`animations.css` & Canvas HiDPI)** — Splash screen orbit logo → bintang menyala → memudar halus sebelum animasi masuk hero dijalankan (`body.is-ready`), paralaks latar desktop (`±10px`), cahaya & debu bintang mengikuti kursor, *aurora drift*, kabut/awan bergerak, sinar matahari (*crepuscular rays*), pantulan cahaya air (*water shimmer*), **burung melintas di langit tinggi** (Fajar/Siang/Senja, tidak memotong teks kutipan), **bintang jatuh** & kunang-kunang (Malam), daun pinus melayang (Siang), *portal swirl*, *orb halo & ripple*, serta *double-rim portal* 3 gelombang. Seluruh loop `requestAnimationFrame` otomatis berhenti saat tab tersembunyi, efek dimatikan, atau kursor diam. Dikontrol langsung lewat sakelar in-app **Animasi Alam**.
+- **Tema 4 Fase Waktu 100% Otomatis (`Fajar`, `Siang`, `Senja`, `Malam`)** — Tanpa pengalih tema manual permanen (sesuai rancangan awal): latar **WebP ringan (~25–39 KB/berkas, hemat ~95% vs JPEG)** bertransisi *dual-layer crossfade* responsif pada `04:30`, `07:00`, `16:30`, dan `18:30`, lengkap dengan *preload* fase aktif & berikutnya, serta deteksi pergantian hari tengah malam (*midnight rollover*).
+- **100 Kutipan Terverifikasi (`q001`–`q100`) & 105 Gaya Tipografi** — Kurasi kutipan tokoh dunia dan Nusantara dalam 6 kategori lengkap dengan sorotan `accentKeyword`, seluruh ornamen tipografi katalog `styleId 1–105`, tombol navigasi/acak/favorit/salin yang stabil tanpa bergeser saat *hover*, serta modal **Perpustakaan Kutipan** untuk mencari dan memfilter.
+- **Carousel 5 Portal & Atlas 2 Tingkat** — Mendukung klik panah, indikator titik (`28×28` area tap nyaman), tombol panah keyboard, dan gestur *swipe* layar sentuh:
   1. `RUANG BELAJAR` — Peta 2 tingkat menuju Ilmu Alam, Kosmos, Sejarah, dan Filsafat lengkap dengan **bilah progres eksplorasi** tersimpan lokal.
   2. `PERPUSTAKAAN` — Pencarian & kurasi seluruh 100 kutipan serta daftar Favorit.
-  3. `GALERI ALAM` — Pratinjau dan pemilihan langsung lanskap 4 waktu.
-  4. `OBSERVATORIUM` — Siklus fase waktu, hitung mundur pergantian fase, **Jadwal Salat** harian (Aladhan/Kemenag), dan kalender tanggal khusus terdekat.
+  3. `GALERI ALAM` — **Pratinjau visual sementara** (tidak disimpan permanen) untuk melihat suasana 4 waktu dengan tombol **Kembali ke Otomatis**.
+  4. `OBSERVATORIUM` — Siklus fase waktu (ikon Fajar/Senja berbeda tegas), hitung mundur pergantian fase, **Jadwal Salat** harian akurat sesuai zona waktu kota (WIB/WITA, Aladhan/Kemenag), dan kalender tanggal khusus terdekat.
   5. `RUANG REFLEKSI` — Akses cepat ke Jurnal / Logbook harian.
-- **Cuaca Langsung, Popover Detail & Efek Cuaca** — Terintegrasi dengan Open-Meteo (tanpa API key) untuk 8 kota Indonesia atau GPS otomatis (*offline fallback*), lengkap dengan **hujan menetes, cipratan, dan riak air konsentris di danau** saat cuaca hujan. Tersedia juga pemilih **Efek Cuaca** (`Live` / `Hujan` / `Kabut` / `Cerah`) di popover cuaca & `Pengaturan` untuk menikmati suasana hujan atau kabut kapan saja.
-- **Panel Profil Lengkap** — Unggah foto avatar (otomatis dikompresi ke 256×256), sunting nama *inline*, kartu metrik (`Streak`, `Modul`, `Belajar`), **grafik garis progres 7 hari (`Sen–Min`)** beranimasi *glow*, dan **50 aset lencana segienam asli**.
-- **Timer Fokus Akurat (*Drift-free*)** — Berbasis *wall-clock* sehingga tetap presisi walau tab di latar belakang, dilengkapi preset (`15m`, `25m`, `45m`, `60m`, kustom), mode Istirahat, hitung mundur di judul tab, suara lonceng Web Audio, dan pencatatan otomatis ke grafik mingguan.
-- **Jurnal / Logbook Aman** — Pilihan 4 suasana hati (*Tenang*, *Semangat*, *Fokus*, *Lelah*), perenderan teks bebas XSS, hapus per catatan, dan ekspor `.txt`.
-- **Mode Pemandangan (*Zen Mode*)** — Menyembunyikan seluruh antarmuka agar menyisakan pemandangan danau dan pegunungan secara penuh.
-- **Pengaturan Audio, Volume & Info Bertab** — *Slider* volume langsung (0–100%) untuk audio suasana & lonceng, pengingat `./assets/audio/azan.mp3` otomatis maupun tes manual, serta bagian **Informasi & Bantuan** dengan modal bertab (*Tentang*, *Privasi*, *Kontak*) sehingga beranda tetap bersih.
-- **Partikel Alam, Tanggal Khusus & Mode Hening Nyepi** — 22 tanggal tetap tahunan (`28 Maret 2007`, Solstis/Musik, Hari Remaja, Hari Pria, dll.) + 25 tanggal hari besar keagamaan/lunar resmi **SKB 3 Menteri 2026 & 2027**, termasuk **Mode Hening Total** otomatis saat Hari Suci Nyepi (`2026-03-19`, `2027-03-08`).
+- **5 Lanskap Audio Prosedural Offline (Web Audio API)** — Bebas hak cipta, 0 KB beban aset, dan mulus tanpa sambungan *loop*: `Otomatis`, `Hujan & Riak Air` (tirai *pink noise* + tetesan), `Angin Pinus` (*bandpass LFO*), `Jangkrik Malam` (derik jauh lembut), dan `Drone Kosmik` (harmoni lembut C3/G3/E4).
+- **Cuaca Langsung, Popover Detail & Efek Cuaca** — Terintegrasi dengan Open-Meteo (tanpa API key) untuk 8 kota Indonesia atau GPS otomatis (*offline fallback*), panah caret popover presisi di tengah `#weatherPill`, label ringkas `Otomatis (GPS)` di mobile, serta pemilih **Efek Cuaca** (`Live` / `Hujan` / `Kabut` / `Cerah`).
+- **Panel Profil Lengkap** — Unggah foto avatar (256×256), sunting nama *inline*, kartu metrik (`Streak`, `Modul`, `Belajar`), **grafik garis progres 7 hari (`Sen–Min`)** berbasis filter SVG `userSpaceOnUse` (garis `0 m` tetap tampil tegas), serta **50 aset lencana segienam asli** dengan tampilan tunggal saat `Lihat 50` dibuka (tanpa duplikasi) dan *fallback* heksagon bila gambar gagal dimuat.
+- **Timer Fokus Akurat (*Drift-free*)** — Berbasis *wall-clock*, preset aktif (`15m`, `45m`, `60m`, kustom), mode Istirahat, hitung mundur di judul tab, suara lonceng Web Audio, dan pencatatan otomatis ke grafik mingguan.
+- **Jurnal / Logbook Aman** — Pilihan 4 suasana hati berlabel teks jelas & ikon berbeda (`Tenang`, `Semangat`, `Fokus`, `Lelah`), `aria-checked` radio aksesibel, perenderan teks bebas XSS, hapus per catatan, ekspor `.txt`, dan **toast notifikasi `popover="manual"`** yang selalu tampil di atas `<dialog>`.
+- **Mode Pemandangan (*Zen Mode*)** — Menyembunyikan seluruh antarmuka utama dan **tetap menyisakan pemandangan + pill cuaca** (sesuai Wireframe Final) serta tombol *Tampilkan UI*.
+- **Pengaturan Audio, Azan & Info Bertab** — *Slider* volume langsung (0–100%) untuk audio suasana, lonceng, dan **Azan** (lengkap dengan tombol **Stop** / **Hentikan**), notifikasi **Mode Hening Total Nyepi** yang membisukan **seluruh audio termasuk Azan**, serta **Informasi & Bantuan** bertab (*Tentang*, *Privasi*, *Kontak*).
+- **Dukungan Offline PWA (`sw.js` & `manifest.webmanifest`)** — *Service Worker* ringan (network-first untuk shell HTML/CSS/JS, cache-first untuk gambar/audio statis) dan ikon aplikasi `icon-192.png` & `icon-512.png`.
+- **Tanggal Khusus & Mode Hening Nyepi** — 22 tanggal tetap tahunan + 25 tanggal hari besar keagamaan/lunar resmi **SKB 3 Menteri 2026 & 2027**, termasuk penggabungan otomatis tanggal yang bertabrakan (contoh: `28 Maret 2027` menampilkan **Hari Raya Paskah & Ulang Tahun**) serta **Mode Hening Total** saat Nyepi (`2026-03-19`, `2027-03-08`).
 - **Privasi Penuh & Cadangan Lokal** — Tanpa akun, tanpa pelacak, seluruh data tersimpan di `localStorage` dengan fitur **Ekspor/Impor JSON**.
 
 ---
@@ -44,20 +47,21 @@
 
 ```text
 Nebulora/
-├── index.html                  # Kerangka utama, splash screen, native <dialog> & [popover] cuaca
-├── styles.css                  # Sistem tema 4 waktu, glassmorphism, & 105 gaya tipografi
-├── animations.css              # Seluruh keyframe, splash, portal swirl, aurora, & reduce-motion
-├── app.js                      # Logika utama (ES Module)
-├── events.js                   # 22 tanggal tetap + 25 hari besar SKB 3 Menteri 2026–2027
+├── index.html                  # Kerangka utama, splash screen, native <dialog> sticky header & [popover]
+├── styles.css                  # Tema 4 waktu, glassmorphism, 105 gaya tipografi & polish responsif
+├── animations.css              # Keyframe, splash, body.is-ready entrance, portal swirl, aurora & reduce-motion
+├── app.js                      # Logika utama (ES Module, audio prosedural, SW, zona waktu, idle-stop rAF)
+├── sw.js                       # Service Worker PWA untuk dukungan offline app shell
+├── events.js                   # 22 tanggal tetap + 25 hari besar SKB 3 Menteri 2026–2027 (penggabungan tabrakan)
 ├── quotes.js                   # Batch 1: 100 kutipan terverifikasi (q001–q100)
 ├── typography.js               # Pemetaan lengkap styleId 1–105 ke font & ornamen
 ├── icons.js                    # Ikon vektor line-art SVG seragam (tanpa emoji)
-├── manifest.webmanifest        # Metadata PWA siap pasang
+├── manifest.webmanifest        # Metadata PWA siap pasang (icon-192 & icon-512)
 ├── .nojekyll                   # Konfigurasi sajian statis GitHub Pages
 ├── .gitignore                  # Pengabaian file sementara & sistem
 ├── assets/
-│   ├── bg/                     # 8 gambar latar (fajar/siang/senja/malam × desktop/mobile)
-│   ├── logo/                   # logo-nebulora-mark.png, logo-nebulora-horizontal.jpg & logo-nebulora-icon.png
+│   ├── bg/                     # 8 gambar latar WebP ringan (~247 KB total, fajar/siang/senja/malam × desktop/mobile)
+│   ├── logo/                   # logo-nebulora-mark.png, icon-192.png, icon-512.png, logo-nebulora-horizontal.jpg & logo-nebulora-icon.png
 │   ├── badges/                 # 50 lencana segienam asli (badge-01.png s.d. badge-50.png)
 │   └── audio/                  # azan.mp3
 └── docs/
@@ -80,7 +84,7 @@ Nebulora/
 
 ## Menjalankan secara Lokal
 
-Karena `app.js` menggunakan **ES Modules** (`type="module"`), jalankan melalui server HTTP lokal (bukan klik dua kali `file://`):
+Karena `app.js` menggunakan **ES Modules** (`type="module"`) dan **Service Worker**, jalankan melalui server HTTP lokal:
 
 ```bash
 # Menggunakan Python 3
@@ -91,15 +95,6 @@ npx serve .
 ```
 
 Lalu buka `http://localhost:8080` di browser.
-
----
-
-## Deploy ke GitHub Pages
-
-1. Buka **Settings → Pages** pada repositori ini.
-2. Pada bagian **Build and deployment**, pilih **Source: Deploy from a branch**.
-3. Pilih branch `main` dan folder `/ (root)`, lalu klik **Save**.
-4. File `.nojekyll` sudah tersedia agar seluruh aset statis disajikan apa adanya.
 
 ---
 
@@ -114,17 +109,11 @@ Lalu buka `http://localhost:8080` di browser.
 
 ---
 
-## Catatan Sumber Kutipan
+## Rencana Pengembangan (Tahap Berikutnya)
 
-- `q017` (*Galileo Galilei*) — atribusi populer tanpa rujukan naskah primer langsung.
-- `q068` (*Stephen Hawking*) — berasal dari dialog film biografi *The Theory of Everything* (2014).
-- Matriks lengkap dan rujukan sumber tersedia di [`docs/QUOTES_BATCH_1_MATRIX.md`](./docs/QUOTES_BATCH_1_MATRIX.md).
-
----
-
-## Rencana Pengembangan
-
-- [ ] Kurasi Kutipan Batch 2 (`q101`–`q200`) mencakup sastra klasik Nusantara dan filsuf tambahan.
-- [ ] Modul interaktif dalam sub-ruang **Ilmu Alam**, **Kosmos**, **Sejarah**, dan **Filsafat**.
-- [ ] Ekspansi sistem pencapaian menuju seri lengkap 50 lencana segienam.
-- [ ] Service worker untuk dukungan *offline* penuh (PWA).
+- [x] Service Worker offline (`sw.js`), ikon PWA, kompresi WebP (~95% lebih ringan), 5 lanskap suara Web Audio, dan perbaikan kritis Sprint 1 (Desktop & Mobile).
+- [ ] Kurasi Kutipan Batch 2–5 (`q101`–`q500`) mencakup sastra klasik Nusantara dan filsuf tambahan.
+- [ ] Arsitektur **single-tab SPA router** (tetap 1 tab browser dengan navigasi *breadcrumb*) untuk **Ruang Belajar** dan 4 sub-ruangnya (**Ilmu Alam**, **Kosmos**, **Sejarah**, **Filsafat**).
+- [ ] Nama & syarat lengkap untuk 42 lencana segienam berikutnya (saat ini 8 lencana inti aktif).
+- [ ] Pembaruan tanggal resmi hari besar **SKB 3 Menteri 2028+** ketika diterbitkan.
+- [ ] Opsi penambahan berkas audio alam MP3 rekaman asli bebas cipta apabila diinginkan melengkapi sintesis Web Audio.

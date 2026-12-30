@@ -61,8 +61,14 @@ Peta tata letak resmi Ruang Utama (Terkunci & Tidak Diubah)
 * Kanan Bawah: **Bersih / Kosong** sesuai rancangan final terkunci; seluruh tautan *Tentang · Privasi · Kontak* berada di dalam panel **Pengaturan → Informasi & Bantuan** (modal bertab).
 
 ## Catatan Tema 4 Waktu Otomatis
-Seluruh elemen kaca buram (*glassmorphism*), garis tepi, partikel, dan pendar cahaya menyesuaikan otomatis mengikuti siklus waktu:
+Seluruh elemen kaca buram (*glassmorphism*), garis tepi, partikel, dan pendar cahaya menyesuaikan **100% otomatis** mengikuti siklus waktu (tanpa pengalih tema manual di `Pengaturan`; `Galeri Alam` hanya berfungsi sebagai pratinjau sementara dengan tombol *Kembali ke Otomatis*):
 * **Fajar:** `04:30 – 07:00`
 * **Siang:** `07:00 – 16:30`
 * **Senja:** `16:30 – 18:30`
 * **Malam:** `18:30 – 04:30`
+
+## Keputusan Final Sprint 1 & Arsitektur Berikutnya
+* **Zen Mode:** Tetap menyisakan pemandangan + *pill* cuaca (`#weatherPill`) dan tombol *Tampilkan UI*.
+* **Mode Hening Nyepi:** Membisukan **seluruh** audio aplikasi termasuk lonceng, lanskap suara, dan **Azan**.
+* **Audio Alam:** Menggunakan 5 lanskap suara prosedural Web Audio API (bebas cipta, *offline*, 0 KB).
+* **Ruang Belajar & 4 Sub-Ruang (Rencana Berikutnya):** Menggunakan pola **single-tab SPA router** (tetap 1 tab browser dengan transisi ruang dan *breadcrumb* kembali ke Ruang Utama).

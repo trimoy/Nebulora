@@ -15,7 +15,7 @@
 
   --glass-bg: linear-gradient(155deg, rgba(14, 24, 58, 0.80) 0%, rgba(16, 40, 74, 0.74) 58%, rgba(18, 66, 92, 0.72) 100%);
   --glass-orb-bg: radial-gradient(circle at 30% 25%, rgba(110, 231, 183, 0.22), rgba(10, 19, 46, 0.82) 72%);
-  --glass-panel-bg: linear-gradient(165deg, rgba(12, 22, 54, 0.88) 0%, rgba(14, 34, 62, 0.84) 58%, rgba(16, 54, 78, 0.82) 100%);
+  --glass-panel-bg: linear-gradient(165deg, rgba(12, 22, 54, 0.90) 0%, rgba(14, 34, 62, 0.88) 58%, rgba(16, 54, 78, 0.86) 100%);
   --glass-surface: rgba(255, 255, 255, 0.06);
   --glass-inner-rim: rgba(255, 255, 255, 0.22);
   --glass-border: #6EE7B7;
@@ -37,7 +37,7 @@
 [data-phase="fajar"] {
   --glass-bg: linear-gradient(155deg, rgba(124, 104, 158, 0.72) 0%, rgba(154, 118, 134, 0.66) 55%, rgba(224, 172, 122, 0.68) 100%);
   --glass-orb-bg: radial-gradient(circle at 30% 25%, rgba(246, 185, 126, 0.34), rgba(108, 86, 134, 0.78) 74%);
-  --glass-panel-bg: linear-gradient(165deg, rgba(110, 92, 146, 0.88) 0%, rgba(138, 106, 124, 0.86) 55%, rgba(196, 148, 108, 0.86) 100%);
+  --glass-panel-bg: linear-gradient(165deg, rgba(96, 78, 132, 0.91) 0%, rgba(124, 92, 112, 0.90) 55%, rgba(176, 128, 92, 0.90) 100%);
   --glass-surface: rgba(255, 244, 228, 0.11);
   --glass-inner-rim: rgba(255, 245, 226, 0.34);
   --glass-border: #F6B97E;
@@ -59,7 +59,7 @@
 [data-phase="siang"] {
   --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.90) 0%, rgba(232, 246, 244, 0.86) 100%);
   --glass-orb-bg: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.98), rgba(226, 244, 241, 0.90) 76%);
-  --glass-panel-bg: linear-gradient(165deg, rgba(250, 254, 253, 0.94) 0%, rgba(232, 246, 244, 0.92) 100%);
+  --glass-panel-bg: linear-gradient(165deg, rgba(250, 254, 253, 0.96) 0%, rgba(232, 246, 244, 0.94) 100%);
   --glass-surface: rgba(44, 110, 99, 0.08);
   --glass-inner-rim: rgba(255, 255, 255, 0.95);
   --glass-border: #2C6E63;
@@ -81,7 +81,7 @@
 [data-phase="senja"] {
   --glass-bg: linear-gradient(155deg, rgba(78, 62, 108, 0.76) 0%, rgba(138, 78, 88, 0.68) 54%, rgba(218, 128, 100, 0.68) 100%);
   --glass-orb-bg: radial-gradient(circle at 30% 25%, rgba(252, 211, 161, 0.34), rgba(102, 62, 92, 0.80) 74%);
-  --glass-panel-bg: linear-gradient(165deg, rgba(74, 58, 102, 0.90) 0%, rgba(128, 72, 82, 0.88) 55%, rgba(196, 116, 88, 0.86) 100%);
+  --glass-panel-bg: linear-gradient(165deg, rgba(66, 50, 92, 0.92) 0%, rgba(114, 62, 74, 0.90) 55%, rgba(178, 100, 76, 0.89) 100%);
   --glass-surface: rgba(255, 232, 210, 0.11);
   --glass-inner-rim: rgba(255, 234, 212, 0.32);
   --glass-border: #FCD3A1;
@@ -103,7 +103,7 @@
 [data-phase="malam"] {
   --glass-bg: linear-gradient(155deg, rgba(14, 24, 58, 0.80) 0%, rgba(16, 40, 74, 0.74) 58%, rgba(18, 66, 92, 0.72) 100%);
   --glass-orb-bg: radial-gradient(circle at 30% 25%, rgba(110, 231, 183, 0.24), rgba(10, 19, 46, 0.84) 72%);
-  --glass-panel-bg: linear-gradient(165deg, rgba(12, 22, 54, 0.89) 0%, rgba(14, 34, 62, 0.86) 58%, rgba(16, 54, 78, 0.84) 100%);
+  --glass-panel-bg: linear-gradient(165deg, rgba(12, 22, 54, 0.91) 0%, rgba(14, 34, 62, 0.89) 58%, rgba(16, 54, 78, 0.87) 100%);
   --glass-surface: rgba(110, 231, 183, 0.08);
   --glass-inner-rim: rgba(186, 248, 228, 0.24);
   --glass-border: #6EE7B7;
@@ -137,23 +137,20 @@ html[data-phase="siang"] body { background: linear-gradient(180deg, #9AC6E5 0%, 
 html[data-phase="senja"] body { background: linear-gradient(180deg, #37253E 0%, #8C4E5B 58%, #D9956C 100%); }
 html[data-phase="malam"] body { background: linear-gradient(180deg, #070B1E 0%, #151D3D 60%, #242E57 100%); }
 
-/* Scrollbar tipis selaras kaca */
-.glass-dialog, .library-list, .journal-list, .badges-all-grid {
+/* Scrollbar tipis selaras kaca pada kontainer gulir dalam */
+.dialog-body, .library-list, .journal-list {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--glass-border) 50%, transparent) transparent;
 }
-.glass-dialog::-webkit-scrollbar,
+.dialog-body::-webkit-scrollbar,
 .library-list::-webkit-scrollbar,
-.journal-list::-webkit-scrollbar,
-.badges-all-grid::-webkit-scrollbar { width: 6px; }
-.glass-dialog::-webkit-scrollbar-track,
+.journal-list::-webkit-scrollbar { width: 6px; }
+.dialog-body::-webkit-scrollbar-track,
 .library-list::-webkit-scrollbar-track,
-.journal-list::-webkit-scrollbar-track,
-.badges-all-grid::-webkit-scrollbar-track { background: transparent; }
-.glass-dialog::-webkit-scrollbar-thumb,
+.journal-list::-webkit-scrollbar-track { background: transparent; margin: 6px 0; }
+.dialog-body::-webkit-scrollbar-thumb,
 .library-list::-webkit-scrollbar-thumb,
-.journal-list::-webkit-scrollbar-thumb,
-.badges-all-grid::-webkit-scrollbar-thumb {
+.journal-list::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--glass-border) 50%, transparent);
   border-radius: 999px;
 }
@@ -175,7 +172,7 @@ html[data-phase="malam"] body { background: linear-gradient(180deg, #070B1E 0%, 
   z-index: 0;
 }
 .bg-layer.is-active { opacity: 1; }
-body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.52); }
+body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.56); }
 
 .atmosphere-layer {
   position: fixed;
@@ -217,7 +214,7 @@ body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.52); }
   z-index: 2;
 }
 
-/* ---------- Overlay Transisi Portal Logo (05_Storyboard_Transisi_Logo_Nebulora.jpg) ---------- */
+/* ---------- Overlay Transisi Portal Logo ---------- */
 .portal-overlay {
   position: fixed;
   inset: 0;
@@ -269,7 +266,7 @@ body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.52); }
   height: 100%;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  padding: 20px 26px;
+  padding: 20px 26px max(20px, env(safe-area-inset-bottom));
 }
 
 .top-bar {
@@ -285,6 +282,8 @@ body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.52); }
   gap: 11px;
   text-decoration: none;
   color: var(--text-main);
+  border-radius: 999px;
+  padding: 2px 8px 2px 2px;
 }
 .logo-badge {
   width: 44px;
@@ -296,6 +295,7 @@ body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.52); }
   display: grid;
   place-items: center;
   transition: transform var(--dur-fast) var(--ease-calm), box-shadow var(--dur-fast);
+  flex-shrink: 0;
 }
 .logo-mark {
   width: 100%;
@@ -305,7 +305,6 @@ body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.52); }
   display: block;
 }
 .brand:hover .logo-badge { box-shadow: 0 0 28px var(--glass-glow-strong); }
-body:not(.reduce-motion) .brand:hover .logo-badge { transform: scale(1.06) rotate(8deg); }
 
 .brand-wordmark { display: flex; flex-direction: column; line-height: 1.1; }
 .brand-name {
@@ -335,7 +334,7 @@ body:not(.reduce-motion) .brand:hover .logo-badge { transform: scale(1.06) rotat
   margin-top: 2px;
 }
 
-/* ---------- 6 Ikon Orb Kaca (01_Ikon_Profil_4_Waktu_Nebulora.jpg) ---------- */
+/* ---------- 6 Ikon Orb Kaca ---------- */
 .icon-nav { display: flex; align-items: center; gap: 11px; }
 
 .nav-icon-btn {
@@ -355,6 +354,7 @@ body:not(.reduce-motion) .brand:hover .logo-badge { transform: scale(1.06) rotat
   display: grid;
   place-items: center;
   cursor: pointer;
+  flex-shrink: 0;
   transition: transform var(--dur-fast) var(--ease-calm), box-shadow var(--dur-fast) var(--ease-calm), background var(--dur-slow) var(--ease-calm), border-color var(--dur-slow) var(--ease-calm), color var(--dur-slow);
 }
 [data-phase="siang"] .nav-icon-btn {
@@ -372,7 +372,6 @@ body:not(.reduce-motion) .brand:hover .logo-badge { transform: scale(1.06) rotat
 }
 [data-phase="siang"] .nav-icon-btn svg { filter: none; }
 
-/* Bintang mikro halus di dalam orb saat Fajar & Malam */
 .orb-stars {
   position: absolute;
   inset: 3px;
@@ -388,7 +387,6 @@ body:not(.reduce-motion) .brand:hover .logo-badge { transform: scale(1.06) rotat
 [data-phase="fajar"] .orb-stars,
 [data-phase="malam"] .orb-stars { opacity: 0.72; }
 
-/* Ripple pulse ring saat hover & klik (03_Storyboard_Transisi_Panel_Profil_Nebulora.jpg) */
 .nav-icon-btn::before,
 .nav-icon-btn::after {
   content: "";
@@ -429,6 +427,7 @@ body:not(.reduce-motion) .brand:hover .logo-badge { transform: scale(1.06) rotat
   color: var(--text-muted);
   text-shadow: var(--text-shadow);
   text-wrap: balance;
+  line-height: 1.45;
 }
 
 /* ---------- Panggung Kutipan & 105 Gaya Tipografi ---------- */
@@ -436,7 +435,7 @@ body:not(.reduce-motion) .brand:hover .logo-badge { transform: scale(1.06) rotat
   position: relative;
   max-width: 760px;
   margin: 4px 0 8px;
-  padding: 8px 18px;
+  padding: 8px 18px 26px;
   transition: opacity var(--dur-normal) var(--ease-calm);
 }
 .quote-stage.is-switching { opacity: 0.15; }
@@ -462,6 +461,7 @@ body:not(.reduce-motion) .brand:hover .logo-badge { transform: scale(1.06) rotat
   color: var(--accent);
   text-shadow: 0 0 18px var(--glass-glow);
 }
+.quote-text .accent-word.is-short { white-space: nowrap; }
 [data-phase="siang"] .quote-text .accent-word {
   color: #1A5A50;
   text-shadow: 0 1px 12px rgba(255, 255, 255, 0.88);
@@ -488,13 +488,20 @@ body:not(.reduce-motion) .brand:hover .logo-badge { transform: scale(1.06) rotat
 .quote-style-clean .quote-text { font-family: "Space Grotesk", sans-serif; font-style: normal; font-size: clamp(1.16rem, 2.15vw, 1.66rem); }
 .quote-style-sans .quote-text { font-family: "Plus Jakarta Sans", "Inter", sans-serif; font-style: normal; font-weight: 300; font-size: clamp(1.15rem, 2.15vw, 1.62rem); letter-spacing: 0.02em; }
 
-/* Ornamen Tipografi Ringan */
+/* Ornamen Tipografi Ringan (lengkap seluruh 105 gaya) */
 .orn-horizon .quote-text { padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--glass-border) 48%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--glass-border) 48%, transparent); }
 .orn-letterbox .quote-text { padding: 12px 18px; border-top: 2px solid color-mix(in srgb, var(--glass-border) 60%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--glass-border) 60%, transparent); }
 .orn-rail-left .quote-text { border-left: 3px solid var(--glass-border); padding-left: 18px; text-align: left; }
 .orn-rail-right .quote-text { border-right: 3px solid var(--glass-border); padding-right: 18px; text-align: right; }
 .orn-breath .quote-text { line-height: 1.72; }
 .orn-wide .quote-text { letter-spacing: 0.055em; }
+.orn-soft .quote-text { letter-spacing: 0.015em; text-shadow: var(--text-shadow), 0 0 24px color-mix(in srgb, var(--glass-glow) 36%, transparent); }
+.orn-warm .quote-text .accent-word { color: #FDE68A; text-shadow: 0 0 18px rgba(246, 185, 126, 0.55); }
+[data-phase="siang"] .orn-warm .quote-text .accent-word { color: #8C4B24; text-shadow: 0 1px 12px rgba(255, 255, 255, 0.90); }
+.orn-star .quote-ornament { font-size: 0.95rem; letter-spacing: 0; text-shadow: 0 0 14px var(--glass-glow-strong); }
+.orn-dots .quote-ornament { font-size: 0.95rem; letter-spacing: 0.48em; }
+.orn-brackets .quote-author { font-family: "IBM Plex Mono", monospace; font-size: 0.74rem; letter-spacing: 0.12em; }
+.orn-enso .quote-ornament { font-size: 1.15rem; letter-spacing: 0; opacity: 0.78; }
 .orn-dropcap .quote-text::first-letter { font-size: 1.45em; font-weight: 600; color: var(--accent); }
 .orn-glow .quote-text .accent-word { text-shadow: 0 0 22px var(--accent); font-weight: 600; }
 .orn-gradient .quote-text .accent-word {
@@ -520,52 +527,73 @@ body:not(.reduce-motion) .brand:hover .logo-badge { transform: scale(1.06) rotat
   pointer-events: none;
 }
 .orn-crosshair::before { top: 0; left: 0; border-top: 1.5px solid; border-left: 1.5px solid; }
-.orn-crosshair::after { bottom: 32px; right: 0; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+.orn-crosshair::after { bottom: 52px; right: 0; border-bottom: 1.5px solid; border-right: 1.5px solid; }
 
+/* Bungkus tombol aksi terpisah agar badge hover TIDAK pernah menggeser tombol */
+.quote-actions-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 12px;
+}
 .quote-actions {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-  opacity: 0.62;
+  gap: 8px;
+  opacity: 0.80;
   transition: opacity var(--dur-fast) var(--ease-calm);
 }
 .quote-stage:hover .quote-actions,
 .quote-stage:focus-within .quote-actions { opacity: 1; }
 
 .q-act-btn {
-  width: 29px;
-  height: 29px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  border: 1px solid var(--glass-border-soft);
+  border: 1.2px solid var(--glass-border-soft);
   background: var(--glass-orb-bg);
   color: var(--text-main);
-  font-size: 0.92rem;
+  font-size: 0.96rem;
   line-height: 1;
   display: grid;
   place-items: center;
   cursor: pointer;
   backdrop-filter: blur(10px);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--glass-glow) 55%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14), 0 0 10px color-mix(in srgb, var(--glass-glow) 55%, transparent);
   transition: border-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
+}
+[data-phase="siang"] .q-act-btn {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(44, 110, 99, 0.65);
+  box-shadow: 0 2px 8px rgba(15, 38, 43, 0.12);
 }
 .q-act-btn:hover { border-color: var(--glass-border); color: var(--accent); box-shadow: 0 0 16px var(--glass-glow); }
 .q-act-btn.is-fav { color: var(--accent); border-color: var(--glass-border); }
 
 .quote-style-badge {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
   font-size: 0.65rem;
   letter-spacing: 0.08em;
   color: var(--text-main);
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
   border: 1px solid var(--glass-border-soft);
-  background: var(--glass-bg);
-  display: none;
+  background: var(--glass-panel-bg);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-calm);
 }
 .quote-stage:hover .quote-style-badge,
-.quote-stage:focus-within .quote-style-badge { display: inline-block; }
+.quote-stage:focus-within .quote-style-badge { opacity: 1; }
 
-/* ---------- Tombol Portal Double-Rim (01_Tombol_Ruang_Belajar_4_Waktu_Nebulora.jpg) ---------- */
+/* ---------- Tombol Portal Double-Rim ---------- */
 .portal-carousel { display: flex; align-items: center; gap: 16px; margin-top: 6px; touch-action: pan-y; }
 .carousel-arrow {
   width: 40px;
@@ -577,12 +605,15 @@ body:not(.reduce-motion) .brand:hover .logo-badge { transform: scale(1.06) rotat
   font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
+  display: grid;
+  place-items: center;
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 0 14px color-mix(in srgb, var(--glass-glow) 65%, transparent), inset 0 1px 4px var(--glass-inner-rim);
   transition: transform var(--dur-fast) var(--ease-calm), border-color var(--dur-fast), box-shadow var(--dur-fast);
+  flex-shrink: 0;
 }
 .carousel-arrow:hover { border-color: var(--glass-border); box-shadow: 0 0 22px var(--glass-glow); }
-body:not(.reduce-motion) .carousel-arrow:hover { transform: scale(1.08); }
 
 .portal-btn-wrap { position: relative; display: inline-grid; place-items: center; }
 
@@ -609,7 +640,6 @@ body:not(.reduce-motion) .carousel-arrow:hover { transform: scale(1.08); }
   gap: 2px;
   transition: transform var(--dur-fast) var(--ease-calm), box-shadow var(--dur-normal) var(--ease-calm), border-color var(--dur-normal);
 }
-/* Inner hairline double-rim persis referensi 01_Tombol_Ruang_Belajar_4_Waktu_Nebulora.jpg */
 .portal-btn::before {
   content: "";
   position: absolute;
@@ -624,7 +654,6 @@ body:not(.reduce-motion) .carousel-arrow:hover { transform: scale(1.08); }
     0 10px 30px rgba(0, 0, 0, 0.26),
     inset 0 2px 14px var(--glass-inner-rim);
 }
-body:not(.reduce-motion) .portal-btn-wrap:hover .portal-btn { transform: translateY(-2px) scale(1.025); }
 
 .portal-icon {
   color: var(--accent);
@@ -637,7 +666,6 @@ body:not(.reduce-motion) .portal-btn-wrap:hover .portal-btn { transform: transla
 .portal-title { font-weight: 700; letter-spacing: 0.15em; font-size: 0.94rem; }
 .portal-sub { font-size: 0.72rem; color: var(--text-muted); }
 
-/* Hover floating micro-sparkles (01_Tombol_Ruang_Belajar_4_Waktu_Nebulora.jpg) */
 .portal-spark {
   position: absolute;
   width: 6px;
@@ -653,7 +681,6 @@ body:not(.reduce-motion) .portal-btn-wrap:hover .portal-btn { transform: transla
 .sp-3 { bottom: -8px; left: 26%; width: 7px; height: 7px; }
 .sp-4 { bottom: -4px; right: 20%; }
 
-/* 3 staggered concentric click ripple waves */
 .portal-wave {
   position: absolute;
   inset: -2px;
@@ -664,25 +691,42 @@ body:not(.reduce-motion) .portal-btn-wrap:hover .portal-btn { transform: transla
   z-index: 1;
 }
 
-.carousel-dots { display: flex; gap: 9px; margin-top: 4px; }
+/* Indikator carousel dengan area tap besar (28×28) & titik visual 8×8 tajam */
+.carousel-dots { display: flex; gap: 2px; margin-top: 2px; align-items: center; }
 .carousel-dot {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.carousel-dot::before {
+  content: "";
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: transparent;
-  border: 1.4px solid var(--glass-border-soft);
-  cursor: pointer;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1.5px solid var(--glass-border);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
   transition: transform var(--dur-fast), background var(--dur-fast), box-shadow var(--dur-fast);
 }
-.carousel-dot.is-active {
+[data-phase="siang"] .carousel-dot::before {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: #1F5B51;
+}
+.carousel-dot.is-active::before {
   background: var(--glass-border);
   border-color: var(--glass-border);
   box-shadow: 0 0 10px var(--glass-glow-strong);
-  transform: scale(1.2);
+  transform: scale(1.3);
 }
 
-/* ---------- Bottom Bar (01_Pill_Cuaca_Jam_Laptop_HP_4_Waktu_Nebulora.jpg) ---------- */
-.bottom-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* ---------- Bottom Bar (tetap tampil di Zen Mode: pemandangan + cuaca) ---------- */
+.bottom-bar { display: flex; align-items: center; justify-content: flex-start; gap: 12px; }
 
 .weather-pill {
   position: relative;
@@ -701,7 +745,7 @@ body:not(.reduce-motion) .portal-btn-wrap:hover .portal-btn { transform: transla
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
-  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background var(--dur-slow);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background var(--dur-slow), opacity 420ms var(--ease-calm);
 }
 .weather-pill:hover { box-shadow: 0 0 30px var(--glass-glow-strong), inset 0 1.5px 10px var(--glass-inner-rim); }
 .weather-icon {
@@ -712,35 +756,9 @@ body:not(.reduce-motion) .portal-btn-wrap:hover .portal-btn { transform: transla
 }
 [data-phase="siang"] .weather-icon { filter: none; }
 
-.footer-links {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: var(--glass-bg);
-  border: 1.4px solid var(--glass-border-soft);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--glass-glow) 60%, transparent);
-}
-.footer-link-btn {
-  background: none;
-  border: none;
-  color: var(--text-main);
-  opacity: 0.86;
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: color var(--dur-fast), opacity var(--dur-fast);
-}
-.footer-link-btn:hover { color: var(--accent); opacity: 1; }
-.footer-sep { color: var(--text-muted); opacity: 0.6; font-size: 0.75rem; }
-
-/* ---------- Native Popover Cuaca + Caret Arrow (02_Popover_Detail_Cuaca_4_Waktu_Nebulora.jpg) ---------- */
+/* ---------- Native Popover Cuaca + Caret Arrow ---------- */
 .weather-popover {
-  width: min(296px, calc(100vw - 32px));
+  width: min(320px, calc(100vw - 24px));
   padding: 16px;
   border-radius: 18px;
   border: 1.8px solid var(--glass-border);
@@ -751,15 +769,14 @@ body:not(.reduce-motion) .portal-btn-wrap:hover .portal-btn { transform: transla
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36), 0 0 28px var(--glass-glow), inset 0 1.5px 10px var(--glass-inner-rim);
   overflow: visible;
   opacity: 0;
-  transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.24s;
-  transition-timing-function: var(--ease-calm);
+  transform: translateY(8px);
+  transition: opacity 0.24s var(--ease-calm), transform 0.24s var(--ease-calm), display 0.24s var(--ease-calm), overlay 0.24s var(--ease-calm);
   transition-behavior: allow-discrete;
 }
 .wp-caret {
   position: absolute;
   bottom: -8px;
-  left: 36px;
+  left: 72px;
   width: 14px;
   height: 14px;
   background: var(--popover-solid);
@@ -767,7 +784,6 @@ body:not(.reduce-motion) .portal-btn-wrap:hover .portal-btn { transform: transla
   border-bottom: 1.8px solid var(--glass-border);
   transform: rotate(45deg);
 }
-.weather-popover { transform: translateY(8px); }
 .weather-popover:is(:popover-open, .\:popover-open):where(:not([data-closing])) {
   opacity: 1;
   @starting-style { opacity: 0; }
@@ -796,7 +812,7 @@ body:not(.reduce-motion) .portal-btn-wrap:hover .portal-btn { transform: transla
 .wp-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .wp-city { font-size: 0.96rem; }
 .wp-cond { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
-.wp-refresh { padding: 4px; display: grid; place-items: center; }
+.wp-refresh { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; }
 .wp-temp-range { font-size: 1.55rem; font-weight: 700; margin: 10px 0 8px; color: var(--accent); letter-spacing: -0.02em; }
 .wp-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
 .wp-stat { padding: 8px 10px; border-radius: 12px; border: 1px solid var(--glass-border-soft); background: var(--glass-surface); display: flex; flex-direction: column; gap: 2px; }
@@ -814,7 +830,7 @@ body:not(.reduce-motion) .portal-btn-wrap:hover .portal-btn { transform: transla
   color: var(--text-muted);
   margin-bottom: 6px;
 }
-.wp-fx-pills .seg-pill { padding: 4px 10px; font-size: 0.72rem; }
+.wp-fx-pills .seg-pill { padding: 5px 10px; font-size: 0.72rem; }
 .os-motion-hint {
   margin: 2px 0 8px;
   line-height: 1.4;
@@ -822,8 +838,9 @@ body:not(.reduce-motion) .portal-btn-wrap:hover .portal-btn { transform: transla
   opacity: 0.86;
 }
 .wp-footer { display: flex; gap: 8px; align-items: center; }
+.wp-footer .glass-select { flex: 1; min-width: 0; text-overflow: ellipsis; }
 
-/* ---------- Mode Pemandangan (Zen Mode) ---------- */
+/* ---------- Mode Pemandangan (Zen Mode: tetap menyisakan pemandangan + cuaca) ---------- */
 .ui-chrome {
   transition: opacity 420ms var(--ease-calm), transform 420ms var(--ease-calm), visibility 0s linear 0s;
 }
@@ -834,66 +851,101 @@ body.zen-mode .ui-chrome {
   transform: scale(0.99);
   transition: opacity 420ms var(--ease-calm), transform 420ms var(--ease-calm), visibility 0s linear 420ms;
 }
-body.zen-mode .weather-popover { opacity: 0; pointer-events: none; }
+body.zen-mode .weather-pill { opacity: 0.88; }
+body.zen-mode .weather-pill:hover { opacity: 1; }
 
 .zen-restore-pill {
   position: fixed;
   right: 24px;
-  bottom: 22px;
+  bottom: max(20px, env(safe-area-inset-bottom));
   z-index: 20;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px;
+  padding: 10px 16px;
   border-radius: 999px;
   border: 1.6px solid var(--glass-border);
   background: var(--glass-bg);
   color: var(--text-main);
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 0 18px var(--glass-glow);
   opacity: 0;
   pointer-events: none;
   cursor: pointer;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
   transition: opacity 420ms var(--ease-calm);
 }
-body.zen-mode .zen-restore-pill { opacity: 0.88; pointer-events: auto; }
+body.zen-mode .zen-restore-pill { opacity: 0.90; pointer-events: auto; }
 body.zen-mode .zen-restore-pill:hover { opacity: 1; }
 
-/* ---------- Notifikasi Mengambang ---------- */
+/* ---------- Notifikasi Mengambang (popover="manual" di atas top-layer <dialog>) ---------- */
 .floating-notif {
   position: fixed;
-  top: 20px;
-  left: 50%;
-  z-index: 90;
-  transform: translate(-50%, -24px);
+  inset: 18px auto auto 50%;
+  margin: 0;
+  z-index: 250;
+  transform: translate(-50%, -22px);
   opacity: 0;
   pointer-events: none;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 18px;
+  padding: 10px 16px;
   border-radius: 999px;
   background: var(--glass-panel-bg);
+  color: var(--text-main);
   border: 1.6px solid var(--glass-border);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), 0 0 24px var(--glass-glow);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36), 0 0 24px var(--glass-glow);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   max-width: min(92vw, 520px);
-  font-size: 0.85rem;
-  transition: opacity var(--dur-normal) var(--ease-calm), transform var(--dur-normal) var(--ease-calm);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  transition: opacity var(--dur-normal) var(--ease-calm), transform var(--dur-normal) var(--ease-calm), display var(--dur-normal) var(--ease-calm), overlay var(--dur-normal) var(--ease-calm);
+  transition-behavior: allow-discrete;
 }
-.floating-notif.is-visible { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.floating-notif:not(:popover-open):not(.\:popover-open):not(.is-visible) {
+  display: none;
+}
+.floating-notif:is(:popover-open, .\:popover-open, .is-visible) {
+  display: inline-flex;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  @starting-style {
+    opacity: 0;
+    transform: translate(-50%, -22px);
+  }
+}
 .notif-icon { display: grid; place-items: center; color: var(--accent); flex-shrink: 0; }
-.notif-close { background: none; border: none; color: var(--text-main); font-size: 1.2rem; cursor: pointer; opacity: 0.8; line-height: 1; }
+.notif-close {
+  background: none;
+  border: none;
+  color: var(--text-main);
+  font-size: 1.25rem;
+  cursor: pointer;
+  opacity: 0.82;
+  line-height: 1;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.notif-close:hover { opacity: 1; color: var(--accent); }
 
-/* ---------- Native <dialog> Glass Panels (02_Panel_Profil_4_Waktu_Nebulora.jpg) ---------- */
+/* ---------- Native <dialog> Glass Panels (sticky header + dialog-body) ---------- */
 .glass-dialog {
   margin: auto;
   width: min(calc(100% - 24px), 424px);
-  max-height: 88vh;
-  overflow-y: auto;
+  max-height: min(88dvh, 720px);
+  overflow: hidden;
   border-radius: 24px;
-  padding: 20px 22px;
+  padding: 0;
   background: var(--glass-panel-bg);
   color: var(--text-main);
   border: 1.8px solid var(--glass-border);
@@ -904,31 +956,30 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
   backdrop-filter: blur(24px) saturate(165%);
   -webkit-backdrop-filter: blur(24px) saturate(165%);
   opacity: 0;
-  transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.28s;
-  transition-timing-function: var(--ease-calm);
+  transform: translateY(12px) scale(0.96);
+  transition: opacity 0.28s var(--ease-calm), transform 0.28s var(--ease-calm), display 0.28s var(--ease-calm), overlay 0.28s var(--ease-calm);
   transition-behavior: allow-discrete;
+}
+.glass-dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 .glass-dialog.dialog-wide { width: min(calc(100% - 24px), 564px); }
 
-/* Desktop: Panel Profil muncul anggun dari sudut kanan atas (03_Storyboard_Transisi_Panel_Profil_Nebulora.jpg) */
 @media (min-width: 720px) {
   .glass-dialog.profile-anchored {
     margin: 72px 26px auto auto;
     width: 392px;
-    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
   }
 }
 
-.glass-dialog { transform: translateY(12px) scale(0.96); }
 .glass-dialog.profile-anchored { transform: translateY(-10px) scale(0.96); }
 
 .glass-dialog::backdrop {
   background-color: rgba(5, 10, 24, 0);
   backdrop-filter: blur(0px);
-  transition-property: background-color, backdrop-filter, display, overlay;
-  transition-duration: 0.28s;
-  transition-timing-function: var(--ease-calm);
+  transition: background-color 0.28s var(--ease-calm), backdrop-filter 0.28s var(--ease-calm), display 0.28s var(--ease-calm), overlay 0.28s var(--ease-calm);
   transition-behavior: allow-discrete;
 }
 .glass-dialog[open]:where(:not([data-closing])) {
@@ -944,20 +995,70 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
 }
 
 .panel-header {
+  flex: 0 0 auto;
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
-  margin-bottom: 14px;
+  padding: 16px 20px 12px;
+  background: color-mix(in srgb, var(--popover-solid) 90%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-muted) 18%, transparent);
+  position: relative;
+  z-index: 2;
 }
-.panel-header h2 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.01em; }
-.panel-close { background: none; border: none; color: var(--text-main); font-size: 1.5rem; line-height: 1; cursor: pointer; opacity: 0.85; padding: 0 4px; }
-.panel-close:hover { opacity: 1; color: var(--accent); }
+.panel-header h2 { font-size: 1.12rem; font-weight: 700; letter-spacing: 0.01em; }
+.panel-close {
+  background: none;
+  border: none;
+  color: var(--text-main);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.85;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
+}
+.panel-close:hover { opacity: 1; color: var(--accent); background: var(--glass-surface); }
+
+.dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 20px 20px;
+  scrollbar-gutter: stable;
+}
 
 .muted-small { font-size: 0.78rem; color: var(--text-muted); }
 .text-center { text-align: center; }
 .hidden { display: none !important; }
 .flex-1 { flex: 1; }
+
+.auto-phase-note {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border-soft);
+  background: var(--glass-surface);
+  line-height: 1.4;
+}
+
+.gallery-preview-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--glass-border) 14%, transparent);
+}
 
 .sub-card {
   margin-bottom: 10px;
@@ -968,6 +1069,7 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
   box-shadow: inset 0 1px 6px color-mix(in srgb, var(--glass-inner-rim) 55%, transparent);
 }
 .sub-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.sub-card-head.wrap-head { flex-wrap: wrap; }
 .sub-heading { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* ---------- Profil ---------- */
@@ -988,10 +1090,10 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
 .avatar-svg { width: 46px; height: 46px; opacity: 0.9; }
 .avatar-upload {
   position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 26px;
-  height: 26px;
+  right: -4px;
+  bottom: -4px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: var(--glass-border);
   color: var(--accent-ink);
@@ -1001,10 +1103,21 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
   border: 2px solid var(--popover-solid);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
-.profile-name-row { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 1.08rem; }
-.profile-name-form { display: flex; align-items: center; gap: 6px; }
-.icon-mini { background: none; border: none; color: var(--text-muted); cursor: pointer; display: inline-grid; place-items: center; padding: 2px; }
-.icon-mini:hover { color: var(--accent); }
+.profile-name-row { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 1.08rem; margin-top: 4px; }
+.profile-name-form { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.icon-mini {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.icon-mini:hover { color: var(--accent); background: var(--glass-surface); }
 
 .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
 .stat-card {
@@ -1021,42 +1134,29 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
 .stat-card strong { font-size: 1.02rem; font-variant-numeric: tabular-nums; }
 .stat-card span { font-size: 0.64rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
 
-/* Grafik Progres Glow + Animated Draw (03_Storyboard_Transisi_Panel_Profil_Nebulora.jpg) */
-.chart-wrap { width: 100%; height: 96px; }
+/* Grafik Progres Glow + Animated Draw */
+.chart-wrap { width: 100%; height: 98px; }
 .chart-wrap svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .chart-axis-label { fill: var(--text-muted); font-size: 10px; font-family: inherit; }
 .chart-val-label { fill: var(--text-main); font-size: 9px; font-family: inherit; font-weight: 600; }
-.chart-line-draw {
-  stroke-dasharray: 420;
-  stroke-dashoffset: 420;
-}
 
-/* Grid Lencana Segienam Asli (01_Koleksi_50_Logo_Lencana_Nebulora.jpg) */
+/* Grid Lencana Segienam Asli (tunggal: 8 unggulan atau semua 50) */
 .badges-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.badges-all-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  max-height: 210px;
-  overflow-y: auto;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--glass-border-soft);
-}
+.badges-all-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .badge-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 4px 2px;
+  padding: 5px 2px;
   background: none;
   border: 1px solid transparent;
   border-radius: 12px;
   color: var(--text-main);
   cursor: pointer;
-  transition: border-color var(--dur-fast), transform var(--dur-fast);
+  transition: border-color var(--dur-fast), transform var(--dur-fast), background var(--dur-fast);
 }
-.badge-tile:hover { border-color: var(--glass-border-soft); }
+.badge-tile:hover { border-color: var(--glass-border-soft); background: var(--glass-surface); }
 .badge-img-wrap {
   position: relative;
   width: 48px;
@@ -1070,6 +1170,19 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
   object-fit: contain;
   display: block;
 }
+.badge-placeholder {
+  width: 44px;
+  height: 44px;
+  clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-border) 32%, transparent), var(--glass-surface));
+  border: 1px solid var(--glass-border-soft);
+  display: grid;
+  place-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.badge-tile.is-locked .badge-placeholder { opacity: 0.55; }
 .badge-lock-overlay {
   position: absolute;
   inset: 0;
@@ -1080,14 +1193,13 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
 }
 .badge-tile.is-locked .badge-img { opacity: 0.40; filter: grayscale(0.8) contrast(0.9); }
 .badge-tile.is-unlocked .badge-img-wrap { filter: drop-shadow(0 0 10px var(--glass-glow-strong)); }
-body:not(.reduce-motion) .badge-tile.is-unlocked:hover .badge-img-wrap { transform: scale(1.09); }
 .badge-label { font-size: 0.62rem; color: var(--text-muted); text-align: center; line-height: 1.2; font-weight: 500; }
-.badge-hint { margin-top: 6px; text-align: center; }
+.badge-hint { margin-top: 8px; text-align: center; }
 
 /* ---------- Atlas ---------- */
 .atlas-header-left { display: flex; flex-direction: column; gap: 4px; }
-.atlas-back { background: none; border: none; color: var(--accent); font-size: 0.78rem; cursor: pointer; text-align: left; font-family: inherit; font-weight: 600; }
-.atlas-map { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 6px 0 10px; }
+.atlas-back { background: none; border: none; color: var(--accent); font-size: 0.78rem; cursor: pointer; text-align: left; font-family: inherit; font-weight: 600; padding: 2px 0; }
+.atlas-map { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 4px 0 10px; }
 .atlas-node {
   padding: 14px 12px;
   border-radius: 16px;
@@ -1103,7 +1215,7 @@ body:not(.reduce-motion) .badge-tile.is-unlocked:hover .badge-img-wrap { transfo
   transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
 }
 .atlas-node:hover { border-color: var(--glass-border); box-shadow: 0 0 18px var(--glass-glow); }
-.atlas-node.is-visited { border-color: var(--glass-border); background: color-mix(in srgb, var(--glass-surface-strong) 88%, var(--glass-border) 12%); }
+.atlas-node.is-visited { border-color: var(--glass-border); background: color-mix(in srgb, var(--glass-surface) 82%, var(--glass-border) 18%); }
 .atlas-node.is-hub { grid-column: 1 / -1; border-color: var(--glass-border); box-shadow: 0 0 22px var(--glass-glow); }
 .atlas-preview {
   margin: 8px 0;
@@ -1121,7 +1233,7 @@ body:not(.reduce-motion) .badge-tile.is-unlocked:hover .badge-img-wrap { transfo
 
 /* ---------- Perpustakaan Kutipan ---------- */
 .library-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
-.library-list { display: flex; flex-direction: column; gap: 8px; max-height: 48vh; overflow-y: auto; padding-right: 4px; }
+.library-list { display: flex; flex-direction: column; gap: 8px; max-height: 52dvh; overflow-y: auto; padding-right: 4px; }
 .lib-card {
   padding: 12px 14px;
   border-radius: 14px;
@@ -1149,7 +1261,6 @@ body:not(.reduce-motion) .badge-tile.is-unlocked:hover .badge-img-wrap { transfo
   transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
 .gallery-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s var(--ease-calm); }
-body:not(.reduce-motion) .gallery-card:hover img { transform: scale(1.04); }
 .gallery-card.is-active, .gallery-card:hover { border-color: var(--glass-border); box-shadow: 0 0 22px var(--glass-glow); }
 .gallery-card-label {
   position: absolute;
@@ -1206,8 +1317,8 @@ body:not(.reduce-motion) .gallery-card:hover img { transform: scale(1.04); }
   border: 1px solid var(--glass-border-soft);
   font-size: 0.82rem;
 }
-.event-row-left { display: flex; align-items: center; gap: 8px; color: var(--text-main); }
-.event-row-left .ev-ic { color: var(--accent); display: grid; place-items: center; }
+.event-row-left { display: flex; align-items: center; gap: 8px; color: var(--text-main); min-width: 0; }
+.event-row-left .ev-ic { color: var(--accent); display: grid; place-items: center; flex-shrink: 0; }
 .event-row-right { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
 
 /* ---------- Timer ---------- */
@@ -1252,35 +1363,47 @@ body:not(.reduce-motion) .gallery-card:hover img { transform: scale(1.04); }
   box-shadow: 0 0 18px var(--glass-glow);
 }
 .custom-timer-row { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 10px; }
-.preset-chips { display: flex; gap: 6px; }
-.custom-input-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; }
+.preset-chips { display: flex; gap: 6px; justify-content: center; }
+.custom-input-wrap { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.84rem; }
 .custom-input-wrap input {
-  width: 64px;
-  padding: 6px 8px;
+  width: 72px;
+  padding: 7px 8px;
   border-radius: 10px;
   border: 1.2px solid var(--glass-border-soft);
   background: var(--glass-surface);
   color: var(--text-main);
   text-align: center;
   font-family: inherit;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Jurnal ---------- */
-.mood-row { display: flex; gap: 6px; margin: 10px 0; }
+.mood-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 10px 0; }
 .mood-btn {
-  flex: 1;
   padding: 9px 4px;
   border-radius: 12px;
   border: 1.2px solid var(--glass-border-soft);
   background: var(--glass-surface);
   color: var(--text-muted);
   cursor: pointer;
-  display: grid;
-  place-items: center;
-  opacity: 0.72;
-  transition: opacity var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast), color var(--dur-fast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-family: inherit;
+  opacity: 0.78;
+  transition: opacity var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast), color var(--dur-fast), background var(--dur-fast);
 }
-.mood-btn.is-active { opacity: 1; color: var(--accent); border-color: var(--glass-border); box-shadow: 0 0 14px var(--glass-glow); }
+.mood-ic { display: grid; place-items: center; }
+.mood-label { font-size: 0.72rem; font-weight: 600; line-height: 1.1; }
+.mood-btn.is-active {
+  opacity: 1;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 14px var(--glass-glow);
+}
 
 .glass-textarea, .glass-input, .glass-select {
   width: 100%;
@@ -1310,13 +1433,14 @@ body:not(.reduce-motion) .gallery-card:hover img { transform: scale(1.04); }
   cursor: pointer;
   box-shadow: 0 0 16px var(--glass-glow);
 }
+.primary-pill.mini-pill { padding: 6px 14px; font-size: 0.78rem; box-shadow: none; }
 .journal-list-wrap { margin-top: 14px; }
 .journal-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
 .journal-item { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--glass-border-soft); background: var(--glass-surface); font-size: 0.84rem; line-height: 1.45; }
 .journal-item-meta { display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-size: 0.72rem; margin-bottom: 4px; }
 .journal-item-text { white-space: pre-wrap; word-break: break-word; }
 
-/* ---------- Pengaturan & Kontrol Kontras Tinggi (Fix Foto #2) ---------- */
+/* ---------- Pengaturan & Kontrol Kontras Tinggi (semua 4 fase) ---------- */
 .setting-block { margin-bottom: 14px; }
 .setting-title { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
 .setting-row {
@@ -1338,23 +1462,27 @@ body:not(.reduce-motion) .gallery-card:hover img { transform: scale(1.04); }
   padding: 6px 12px;
   border-radius: 999px;
   border: 1.3px solid var(--glass-border-soft);
-  background: var(--glass-surface);
+  background: transparent;
   color: var(--text-main);
   font-size: 0.76rem;
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
-  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.seg-pill:hover {
+  border-color: var(--glass-border);
+  background: var(--glass-surface);
 }
 .seg-pill.is-active {
-  border-color: var(--glass-border);
-  background: color-mix(in srgb, var(--glass-border) 22%, transparent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
   font-weight: 700;
-}
-[data-phase="siang"] .seg-pill.is-active {
-  background: #1F5B51;
-  color: #FFFFFF;
-  border-color: #1F5B51;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--glass-glow) 60%, transparent);
 }
 
 .outline-btn {
@@ -1368,6 +1496,9 @@ body:not(.reduce-motion) .gallery-card:hover img { transform: scale(1.04); }
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .outline-btn:hover { border-color: var(--glass-border); }
 .outline-btn.mini { padding: 5px 10px; font-size: 0.72rem; }
@@ -1436,7 +1567,7 @@ body:not(.reduce-motion) .gallery-card:hover img { transform: scale(1.04); }
 }
 
 /* Toggle Switch */
-.switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+.switch { position: relative; display: inline-block; width: 44px; height: 26px; flex-shrink: 0; }
 .switch input { opacity: 0; width: 0; height: 0; }
 .slider {
   position: absolute;
@@ -1449,8 +1580,8 @@ body:not(.reduce-motion) .gallery-card:hover img { transform: scale(1.04); }
 .slider::before {
   content: "";
   position: absolute;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   left: 3px;
   top: 3px;
   border-radius: 50%;
@@ -1462,26 +1593,54 @@ body:not(.reduce-motion) .gallery-card:hover img { transform: scale(1.04); }
 .switch input:checked + .slider::before { transform: translateX(18px); }
 .switch input:focus-visible + .slider { outline: 2px solid var(--glass-border); outline-offset: 2px; }
 
-/* ---------- Responsif Mobile ---------- */
+/* ---------- Responsif Mobile (Touch Targets Nyaman & Safe Area) ---------- */
 @media (max-width: 640px) {
-  .app-shell { padding: 14px 16px; }
+  .app-shell { padding: 14px 12px max(16px, env(safe-area-inset-bottom)); }
+  .brand { padding: 0; }
   .brand-wordmark { display: none; }
-  .logo-badge { width: 38px; height: 38px; }
+  .logo-badge { width: 40px; height: 40px; }
   .icon-nav { gap: 6px; }
-  .nav-icon-btn { width: 34px; height: 34px; }
-  .nav-icon-btn svg { width: 16px; height: 16px; }
-  .portal-btn { min-width: 204px; padding: 13px 24px; }
-  .greeting-line { font-size: 0.82rem; }
-  .quote-stage { padding: 6px 8px; }
-  .bottom-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .weather-pill { font-size: 0.78rem; padding: 8px 13px; }
-  .footer-links { padding: 5px 12px; }
+  .nav-icon-btn { width: 40px; height: 40px; }
+  .nav-icon-btn svg { width: 18px; height: 18px; }
+  .greeting-line { font-size: 0.84rem; }
+  .greeting-sep { display: none; }
+  .greeting-main, .greeting-date { display: block; }
+  .quote-stage { padding: 6px 8px 24px; }
+  .q-act-btn { width: 40px; height: 40px; font-size: 1.05rem; }
+  .portal-carousel { gap: 10px; }
+  .carousel-arrow { width: 44px; height: 44px; font-size: 1.5rem; }
+  .portal-btn { min-width: 200px; padding: 13px 22px; }
+  .panel-header { padding: 14px 16px 10px; }
+  .dialog-body { padding: 12px 16px 18px; }
+  .panel-close { width: 40px; height: 40px; font-size: 1.45rem; }
+  .wp-refresh { width: 36px; height: 36px; }
+  #editNameBtn { width: 36px; height: 36px; }
+  .avatar-upload { width: 34px; height: 34px; }
+  .seg-pill, .outline-btn.mini, .wp-fx-pills .seg-pill { min-height: 36px; }
+  .bottom-bar { flex-wrap: wrap; gap: 8px; }
+  .weather-pill { font-size: 0.78rem; padding: 9px 14px; }
+  body.zen-mode .weather-pill { max-width: calc(100vw - 168px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .zen-restore-pill { right: 12px; bottom: max(16px, env(safe-area-inset-bottom)); padding: 9px 14px; font-size: 0.76rem; }
+  .wp-caret { left: 96px; }
+  .sub-card-head.wrap-head { gap: 6px; }
+  .sub-card-head.wrap-head .sub-heading { font-size: 0.70rem; letter-spacing: 0.05em; flex: 1; min-width: 0; }
+  .sub-card-head.wrap-head .outline-btn.mini { min-height: 30px; padding: 4px 10px; font-size: 0.70rem; }
   .gallery-grid { grid-template-columns: 1fr; }
-  .prayer-grid { grid-template-columns: repeat(3, 1fr); }
+  /* Grid salat 3+2 simetris (atas 3 sel, bawah 2 sel lebar seimbang) */
+  .prayer-grid { grid-template-columns: repeat(6, 1fr); }
+  .prayer-cell:nth-child(-n+3) { grid-column: span 2; }
+  .prayer-cell:nth-child(n+4) { grid-column: span 3; }
+  .event-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .event-row-right { padding-left: 24px; }
   .phase-timeline { grid-template-columns: repeat(2, 1fr); }
   .badges-grid { grid-template-columns: repeat(4, 1fr); }
   .badges-all-grid { grid-template-columns: repeat(4, 1fr); }
   @supports not (position-area: block-start) {
-    .weather-popover { inset: auto 16px 96px 16px; width: auto; }
+    .weather-popover { inset: auto 12px 76px 12px; width: auto; }
   }
+}
+@media (max-width: 360px) {
+  .icon-nav { gap: 4px; }
+  .nav-icon-btn { width: 36px; height: 36px; }
+  .logo-badge { width: 36px; height: 36px; }
 }

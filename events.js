@@ -68,11 +68,26 @@ function formatFullDate(date) {
   return `${date.getFullYear()}-${formatKey(date)}`;
 }
 
-export function getTodaySpecialEvent(date = new Date()) {
+export function getTodaySpecialEvents(date = new Date()) {
   const full = formatFullDate(date);
-  const exact = yearEvents.find((ev) => ev.date === full);
-  if (exact) return exact;
-  return fixedEvents.find((ev) => ev.key === formatKey(date)) || null;
+  const mmdd = formatKey(date);
+  return [
+    ...yearEvents.filter((ev) => ev.date === full),
+    ...fixedEvents.filter((ev) => ev.key === mmdd)
+  ];
+}
+
+export function getTodaySpecialEvent(date = new Date()) {
+  const matches = getTodaySpecialEvents(date);
+  if (!matches.length) return null;
+  if (matches.length === 1) return matches[0];
+  return {
+    ...matches[0],
+    name: matches.map((m) => m.name).join(" & "),
+    message: matches.map((m) => m.message).join(" · "),
+    silent: matches.some((m) => m.silent),
+    effect: matches.some((m) => m.silent) ? "star" : matches[0].effect
+  };
 }
 
 export function getEventByKey(key) {

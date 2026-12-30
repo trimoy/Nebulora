@@ -149,7 +149,7 @@ const quotes = [
     "author": "Arthur C. Clarke",
     "category": "Kosmik & Sains",
     "styleId": 1,
-    "accentKeyword": "ingin tahu"
+    "accentKeyword": "ingin tahunya"
   },
   {
     "id": "q019",
