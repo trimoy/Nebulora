@@ -17,7 +17,7 @@ Peta tata letak resmi Ruang Utama (Terkunci & Tidak Diubah)
 |                            •  ○  ○  ○  ○                              |
 |                                                                       |
 |                                                                       |
-| [☀ Cerah · 28°C · Siang]            [Tentang · Privasi · Kontak]      |
+| [☀ Cerah · 28°C · Siang · 10:30]                                       |
 +-----------------------------------------------------------------------+
 
 
@@ -33,7 +33,7 @@ Peta tata letak resmi Ruang Utama (Terkunci & Tidak Diubah)
 |                                   |
 |                                   |
 |                                   |
-|  Selamat pagi · Rab, 30 Des 2026  |
+|  Selamat siang · Rab, 30 Des 2026 |
 |   "Di antara alam dan semesta,    |
 |   rasa ingin tahu adalah cahaya." |
 |                                   |
@@ -43,23 +43,26 @@ Peta tata letak resmi Ruang Utama (Terkunci & Tidak Diubah)
 |                                   |
 |                                   |
 |                                   |
-| [☀ 28°C · Siang]                  |
-| [Tentang · Privasi · Kontak]      |
+| [☀ 28°C · 10:30 · Siang]          |
 +-----------------------------------+
 ```
 
 ## Bagian 3: Peta Posisi Elemen (Terkunci & Tidak Diubah)
-* Kiri Atas: Logo + teks NEBULORA (di HP cukup Logo agar tidak sempit).
+* Kiri Atas: Logo bulat + teks NEBULORA (di HP cukup Logo agar tidak sempit).
 * Kanan Atas: 6 ikon bulat glassmorphism sejajar (berurutan):
-   1. Profil: Siluet pengguna murni, tanpa huruf P.
-   2. Atlas: Ikon representasi Peta Dunia.
+   1. Profil: Siluet pengguna murni, tanpa huruf P. Metrik kartu: `Streak`, `Modul`, `Belajar`.
+   2. Atlas: Ikon representasi Peta Dunia (2 tingkat, dilengkapi progres eksplorasi ruang belajar).
    3. Fokus / Timer: Indikator manajemen waktu & fokus.
-   4. Jurnal / Logbook: Akses catatan harian personal.
+   4. Jurnal / Logbook: Akses catatan harian personal (4 pilihan suasana hati: `Tenang`, `Semangat`, `Fokus`, `Lelah`).
    5. Mode Pemandangan / Zen Mode: Ikon mata — menyembunyikan semua elemen visual agar hanya menyisakan pemandangan + cuaca; hanya ikon mata redup yang tetap dipertahankan di sudut untuk mengembalikan tampilan ke mode normal.
-   6. Pengaturan / Setting: Panel preferensi sistem.
-* Tengah Layar (Bersih): Sapaan & tanggal otomatis, kutipan harian inspiratif, serta tombol portal utama RUANG BELAJAR dengan navigasi panah < > (didukung gestur swipe pada HP) serta deretan titik indikator visual • ○ ○ ○ ○ di bawahnya.
-* Kiri Bawah: Pill status cuaca & fase waktu aktif saat ini.
-* Kanan Bawah: Tautan ringkas teks Tentang · Privasi · Kontak (pada versi HP turun tepat di bawah pill cuaca agar komposisi tetap seimbang dan rapi).
+   6. Pengaturan / Setting: Panel preferensi sistem (termasuk pengatur volume dan bagian **Informasi & Bantuan** bertab: *Tentang*, *Privasi*, *Kontak*).
+* Tengah Layar (Bersih): Sapaan & tanggal otomatis, kutipan harian inspiratif, serta tombol portal utama RUANG BELAJAR dengan navigasi panah `< >` (didukung gestur swipe pada HP) serta deretan titik indikator visual `• ○ ○ ○ ○` di bawahnya.
+* Kiri Bawah: Pill status cuaca, suhu, fase waktu, & jam aktif saat ini (dengan *popover* detail cuaca saat diklik).
+* Kanan Bawah: **Bersih / Kosong** sesuai rancangan final terkunci; seluruh tautan *Tentang · Privasi · Kontak* berada di dalam panel **Pengaturan → Informasi & Bantuan** (modal bertab).
 
 ## Catatan Tema 4 Waktu Otomatis
-Seluruh elemen kaca buram (glassmorphism), garis tepi, dan pendar cahaya menyesuaikan secara otomatis mengikuti siklus waktu: Fajar, Siang, Senja, dan Malam.
+Seluruh elemen kaca buram (*glassmorphism*), garis tepi, partikel, dan pendar cahaya menyesuaikan otomatis mengikuti siklus waktu:
+* **Fajar:** `04:30 – 07:00`
+* **Siang:** `07:00 – 16:30`
+* **Senja:** `16:30 – 18:30`
+* **Malam:** `18:30 – 04:30`

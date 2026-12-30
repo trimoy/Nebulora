@@ -25,10 +25,10 @@ const CITIES = [
 ];
 
 const PHASE_META = {
-  fajar: { label: "Fajar", greeting: "Selamat fajar", symbolIcon: "sunrise", weatherIcon: "partlyCloudy", temp: 24, themeColor: "#6C567C", range: "04:00 – 07:00", nextPhase: "siang", nextHour: 7 },
-  siang: { label: "Siang", greeting: "Selamat siang", symbolIcon: "sun", weatherIcon: "sun", temp: 28, themeColor: "#DCEEEB", range: "07:00 – 16:00", nextPhase: "senja", nextHour: 16 },
-  senja: { label: "Senja", greeting: "Selamat senja", symbolIcon: "sunset", weatherIcon: "sunset", temp: 26, themeColor: "#6C4256", range: "16:00 – 19:00", nextPhase: "malam", nextHour: 19 },
-  malam: { label: "Malam", greeting: "Selamat malam", symbolIcon: "moonStars", weatherIcon: "moonStars", temp: 23, themeColor: "#0B1026", range: "19:00 – 04:00", nextPhase: "fajar", nextHour: 4 }
+  fajar: { label: "Fajar", greeting: "Selamat fajar", symbolIcon: "sunrise", weatherIcon: "partlyCloudy", temp: 24, themeColor: "#6C567C", range: "04:30 – 07:00", nextPhase: "siang", nextHour: 7, nextMin: 0 },
+  siang: { label: "Siang", greeting: "Selamat siang", symbolIcon: "sun", weatherIcon: "sun", temp: 28, themeColor: "#DCEEEB", range: "07:00 – 16:30", nextPhase: "senja", nextHour: 16, nextMin: 30 },
+  senja: { label: "Senja", greeting: "Selamat senja", symbolIcon: "sunset", weatherIcon: "sunset", temp: 26, themeColor: "#6C4256", range: "16:30 – 18:30", nextPhase: "malam", nextHour: 18, nextMin: 30 },
+  malam: { label: "Malam", greeting: "Selamat malam", symbolIcon: "moonStars", weatherIcon: "moonStars", temp: 23, themeColor: "#0B1026", range: "18:30 – 04:30", nextPhase: "fajar", nextHour: 4, nextMin: 30 }
 };
 
 const defaultState = {
@@ -40,6 +40,7 @@ const defaultState = {
   weather: true,
   ambient: false,
   specialAudio: true,
+  volume: 70,
   azan: false,
   streak: 1,
   lastVisit: "",
@@ -50,6 +51,7 @@ const defaultState = {
   totalSessions: 0,
   totalMinutes: 0,
   visitedPhases: [],
+  exploredRooms: [],
   favoriteQuotes: [],
   journal: [],
   lastAzanKey: ""
@@ -76,11 +78,14 @@ function loadState() {
     const merged = { ...defaultState, ...(raw && typeof raw === "object" ? raw : {}) };
     if (!Array.isArray(merged.weeklyMinutes) || merged.weeklyMinutes.length !== 7) merged.weeklyMinutes = [0, 0, 0, 0, 0, 0, 0];
     if (!Array.isArray(merged.visitedPhases)) merged.visitedPhases = [];
+    if (!Array.isArray(merged.exploredRooms)) merged.exploredRooms = [];
     if (!Array.isArray(merged.favoriteQuotes)) merged.favoriteQuotes = [];
     if (!Array.isArray(merged.journal)) merged.journal = [];
+    const vol = Number(merged.volume);
+    merged.volume = Number.isFinite(vol) ? Math.min(100, Math.max(0, Math.round(vol))) : 70;
     return merged;
   } catch {
-    return { ...defaultState, weeklyMinutes: [0, 0, 0, 0, 0, 0, 0], visitedPhases: [], favoriteQuotes: [], journal: [] };
+    return { ...defaultState, weeklyMinutes: [0, 0, 0, 0, 0, 0, 0], visitedPhases: [], exploredRooms: [], favoriteQuotes: [], journal: [] };
   }
 }
 
@@ -128,6 +133,7 @@ let audioCtx = null;
 let ambientNodes = null;
 let currentParticleMode = "star";
 let isRaining = false;
+const todayEvent = getTodaySpecialEvent();
 
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -290,10 +296,11 @@ document.querySelectorAll("[data-panel]").forEach((btn) => {
 let bgActiveSlot = "A";
 let currentBgUrl = "";
 
-function getAutoPhase(hour) {
-  if (hour >= 4 && hour < 7) return "fajar";
-  if (hour >= 7 && hour < 16) return "siang";
-  if (hour >= 16 && hour < 19) return "senja";
+function getAutoPhase(date = new Date()) {
+  const mins = date.getHours() * 60 + date.getMinutes();
+  if (mins >= 270 && mins < 420) return "fajar";
+  if (mins >= 420 && mins < 990) return "siang";
+  if (mins >= 990 && mins < 1110) return "senja";
   return "malam";
 }
 
@@ -322,7 +329,7 @@ function setBackgroundCrossfade(url) {
 
 function applyPhaseAndClock() {
   const now = new Date();
-  const phase = state.phaseChoice === "auto" ? getAutoPhase(now.getHours()) : state.phaseChoice;
+  const phase = state.phaseChoice === "auto" ? getAutoPhase(now) : state.phaseChoice;
   const phaseChanged = phase !== activePhase;
   activePhase = phase;
 
@@ -483,7 +490,7 @@ function updateWeatherUI(timeText) {
   }
 
   const nextMeta = PHASE_META[meta.nextPhase];
-  document.getElementById("wpNextPhase").textContent = `${nextMeta.label} mulai ${String(meta.nextHour).padStart(2, "0")}:00`;
+  document.getElementById("wpNextPhase").textContent = `${nextMeta.label} mulai ${String(meta.nextHour).padStart(2, "0")}:${String(meta.nextMin || 0).padStart(2, "0")}`;
 }
 
 document.getElementById("wpRefreshBtn").addEventListener("click", () => {
@@ -810,11 +817,22 @@ const STUDY_TOPICS = {
   filsafat: { title: "Filsafat", category: "Filsafat & Stoikisme", desc: "Latihan nalar, kendali diri, etika, dan ketenangan batin ala stoikisme." }
 };
 
+function updateAtlasProgress() {
+  const keys = Object.keys(STUDY_TOPICS);
+  const visited = keys.filter((k) => state.exploredRooms.includes(k)).length;
+  const pct = Math.round((visited / keys.length) * 100);
+  const label = document.getElementById("atlasProgressLabel");
+  const fill = document.getElementById("atlasProgressFill");
+  if (label) label.textContent = `${visited} / ${keys.length} ruang`;
+  if (fill) fill.style.width = `${pct}%`;
+}
+
 function renderAtlas(level) {
   const map = document.getElementById("atlasMap");
   const backBtn = document.getElementById("atlasBackBtn");
   const caption = document.getElementById("atlasCaption");
   const preview = document.getElementById("atlasPreview");
+  const progressWrap = document.getElementById("atlasProgressWrap");
   map.replaceChildren();
   preview.replaceChildren();
   preview.classList.add("hidden");
@@ -830,6 +848,7 @@ function renderAtlas(level) {
 
   if (level === "home") {
     backBtn.classList.add("hidden");
+    if (progressWrap) progressWrap.classList.add("hidden");
     caption.textContent = "Peta Ruang Utama · Pilih destinasi";
     map.append(
       makeNode("Nebulora", "Beranda Utama", "is-hub", () => closeTopLayer(document.getElementById("panelAtlas"))),
@@ -842,11 +861,24 @@ function renderAtlas(level) {
     );
   } else {
     backBtn.classList.remove("hidden");
+    if (progressWrap) {
+      progressWrap.classList.remove("hidden");
+      updateAtlasProgress();
+    }
     caption.textContent = "Peta Ruang Belajar · Pilih cabang ilmu";
     map.append(makeNode("Ruang Belajar", "Pusat Bidang Ilmu", "is-hub", () => renderAtlas("home")));
-    Object.values(STUDY_TOPICS).forEach((topic) => {
+    Object.entries(STUDY_TOPICS).forEach(([key, topic]) => {
+      const done = state.exploredRooms.includes(key);
       map.append(
-        makeNode(topic.title, topic.category, "", () => {
+        makeNode(topic.title, done ? `${topic.category} · Dijelajahi` : topic.category, done ? "is-visited" : "", (e) => {
+          if (!state.exploredRooms.includes(key)) {
+            state.exploredRooms.push(key);
+            saveState();
+            updateAtlasProgress();
+            const subEl = e.currentTarget.querySelector(".muted-small");
+            if (subEl) subEl.textContent = `${topic.category} · Dijelajahi`;
+            e.currentTarget.classList.add("is-visited");
+          }
           preview.replaceChildren(el("strong", { text: topic.title }), el("p", { text: topic.desc }));
           const actions = el("div", { class: "inline-actions" });
           const libBtn = el("button", { type: "button", class: "outline-btn mini", text: `Baca kutipan ${topic.category}` });
@@ -906,7 +938,7 @@ function renderObservatorium() {
   const meta = PHASE_META[activePhase];
   const nextMeta = PHASE_META[meta.nextPhase];
   const target = new Date(now);
-  target.setHours(meta.nextHour, 0, 0, 0);
+  target.setHours(meta.nextHour, meta.nextMin || 0, 0, 0);
   if (target <= now) target.setDate(target.getDate() + 1);
   const diffMin = Math.max(1, Math.round((target - now) / 60000));
   document.getElementById("obsPhaseCountdown").textContent = `${nextMeta.label} dalam ${Math.floor(diffMin / 60)}j ${diffMin % 60}m`;
@@ -1214,18 +1246,19 @@ let timerInterval = null;
 let timerMuted = false;
 
 function playChime(freqs = [528, 660], force = false) {
-  if (timerMuted && !force) return;
+  if ((timerMuted && !force) || todayEvent?.silent || state.volume <= 0) return;
   try {
     const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     audioCtx = ctx;
     if (ctx.state === "suspended") ctx.resume();
+    const peakGain = Math.max(0.001, 0.2 * (state.volume / 100));
     freqs.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
       gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + i * 0.14 + 0.04);
+      gain.gain.exponentialRampToValueAtTime(peakGain, ctx.currentTime + i * 0.14 + 0.04);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 1.3);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -1377,7 +1410,7 @@ function downloadBlob(filename, content, type) {
 const INFO_COPY = {
   tentang: {
     title: "Tentang Nebulora",
-    body: "Nebulora adalah ruang beranda dan belajar tenang bernuansa alam serta kosmik Indonesia yang menyesuaikan 4 fase waktu (Fajar, Siang, Senja, Malam) secara otomatis. Dilengkapi 100 kutipan terverifikasi, 105 gaya tipografi, 50 aset lencana segienam asli, cuaca langsung, jadwal salat, timer fokus, dan jurnal pribadi.",
+    body: "Nebulora v1.0 · 2026 — Ruang beranda dan belajar tenang bernuansa alam serta kosmik Indonesia yang menyesuaikan 4 fase waktu (Fajar 04:30, Siang 07:00, Senja 16:30, Malam 18:30) secara otomatis. Dilengkapi 100 kutipan terverifikasi, 105 gaya tipografi, 50 aset lencana segienam asli, cuaca langsung, jadwal salat, timer fokus, kalender hari besar 2026–2027, dan jurnal pribadi.",
     links: [{ label: "Repositori GitHub", href: "https://github.com/trimoy/Nebulora" }]
   },
   privasi: {
@@ -1392,19 +1425,31 @@ const INFO_COPY = {
   }
 };
 
+function renderInfoTab(tabKey = "tentang") {
+  const item = INFO_COPY[tabKey] || INFO_COPY.tentang;
+  document.getElementById("infoTitle").textContent = item.title;
+  document.getElementById("infoBody").textContent = item.body;
+  const extra = document.getElementById("infoExtra");
+  extra.replaceChildren();
+  item.links.forEach((lk) => {
+    extra.append(el("a", { href: lk.href, target: "_blank", rel: "noopener noreferrer", class: "info-link-pill", text: `${lk.label} ↗` }));
+  });
+  document.querySelectorAll("#infoTabs [data-info-tab]").forEach((tab) => {
+    const active = tab.dataset.infoTab === tabKey;
+    tab.classList.toggle("is-active", active);
+    tab.setAttribute("aria-selected", String(active));
+  });
+}
+
 document.querySelectorAll("[data-info]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    const item = INFO_COPY[btn.dataset.info];
-    if (!item) return;
-    document.getElementById("infoTitle").textContent = item.title;
-    document.getElementById("infoBody").textContent = item.body;
-    const extra = document.getElementById("infoExtra");
-    extra.replaceChildren();
-    item.links.forEach((lk) => {
-      extra.append(el("a", { href: lk.href, target: "_blank", rel: "noopener noreferrer", class: "info-link-pill", text: `${lk.label} ↗` }));
-    });
+    renderInfoTab(btn.dataset.info || "tentang");
     openPanel("panelInfo");
   });
+});
+
+document.querySelectorAll("#infoTabs [data-info-tab]").forEach((tab) => {
+  tab.addEventListener("click", () => renderInfoTab(tab.dataset.infoTab));
 });
 
 function syncSettingsUI() {
@@ -1419,6 +1464,10 @@ function syncSettingsUI() {
   document.getElementById("toggleSpecialAudio").checked = state.specialAudio;
   document.getElementById("toggleAzanProfil").checked = state.azan;
   document.getElementById("toggleAzanSettings").checked = state.azan;
+  const volSlider = document.getElementById("volumeSlider");
+  const volValue = document.getElementById("volumeValue");
+  if (volSlider) volSlider.value = String(state.volume);
+  if (volValue) volValue.textContent = `${state.volume}%`;
   document.body.classList.toggle("reduce-motion", !state.motion);
 }
 
@@ -1454,8 +1503,12 @@ document.getElementById("toggleAzanProfil").addEventListener("change", (e) => se
 document.getElementById("toggleAzanSettings").addEventListener("change", (e) => setAzanEnabled(e.target.checked));
 document.getElementById("testAzanBtn").addEventListener("click", () => triggerAzan());
 
+function getAmbientTargetGain() {
+  return Math.max(0.0001, 0.38 * (state.volume / 100));
+}
+
 function toggleAmbientSound(on) {
-  if (!on) {
+  if (!on || todayEvent?.silent || state.volume <= 0) {
     if (ambientNodes) {
       try {
         ambientNodes.gain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2);
@@ -1487,13 +1540,32 @@ function toggleAmbientSound(on) {
     filter.frequency.value = isRaining ? 920 : activePhase === "siang" ? 540 : activePhase === "fajar" ? 420 : 320;
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.setTargetAtTime(0.28, ctx.currentTime, 0.6);
+    gain.gain.setTargetAtTime(getAmbientTargetGain(), ctx.currentTime, 0.6);
     source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
     source.start();
     ambientNodes = { source, filter, gain };
   } catch {}
 }
 document.getElementById("toggleAmbient").addEventListener("change", (e) => { state.ambient = e.target.checked; saveState(); toggleAmbientSound(state.ambient); });
+const volumeSliderEl = document.getElementById("volumeSlider");
+if (volumeSliderEl) {
+  volumeSliderEl.addEventListener("input", (e) => {
+    const val = Math.min(100, Math.max(0, Math.round(Number(e.target.value) || 0)));
+    state.volume = val;
+    const volValue = document.getElementById("volumeValue");
+    if (volValue) volValue.textContent = `${val}%`;
+    if (ambientNodes && audioCtx) {
+      if (val <= 0 || todayEvent?.silent) {
+        toggleAmbientSound(false);
+      } else {
+        ambientNodes.gain.gain.setTargetAtTime(getAmbientTargetGain(), audioCtx.currentTime, 0.08);
+      }
+    } else if (state.ambient && val > 0 && !todayEvent?.silent) {
+      toggleAmbientSound(true);
+    }
+  });
+  volumeSliderEl.addEventListener("change", () => saveState());
+}
 
 document.getElementById("exportBackupBtn").addEventListener("click", () => {
   downloadBlob(`nebulora-backup-${localDateKey()}.json`, JSON.stringify(state, null, 2), "application/json");
@@ -1508,6 +1580,13 @@ document.getElementById("importBackupInput").addEventListener("change", (e) => {
       const parsed = JSON.parse(String(reader.result));
       if (typeof parsed !== "object" || !parsed) throw new Error("invalid");
       state = { ...defaultState, ...parsed };
+      if (!Array.isArray(state.weeklyMinutes) || state.weeklyMinutes.length !== 7) state.weeklyMinutes = [0, 0, 0, 0, 0, 0, 0];
+      if (!Array.isArray(state.visitedPhases)) state.visitedPhases = [];
+      if (!Array.isArray(state.exploredRooms)) state.exploredRooms = [];
+      if (!Array.isArray(state.favoriteQuotes)) state.favoriteQuotes = [];
+      if (!Array.isArray(state.journal)) state.journal = [];
+      const vol = Number(state.volume);
+      state.volume = Number.isFinite(vol) ? Math.min(100, Math.max(0, Math.round(vol))) : 70;
       syncDailyAndWeeklyState(); syncSettingsUI(); renderProfile(); renderJournal(); applyPhaseAndClock();
       showNotif("check", "Cadangan berhasil dipulihkan.", 3000);
     } catch { showNotif("alert", "File cadangan JSON tidak valid."); }
@@ -1522,7 +1601,7 @@ document.getElementById("confirmResetBtn").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(WEATHER_CACHE_KEY);
   localStorage.removeItem(PRAYER_CACHE_KEY);
-  state = { ...defaultState, weeklyMinutes: [0, 0, 0, 0, 0, 0, 0], visitedPhases: [], favoriteQuotes: [], journal: [] };
+  state = { ...defaultState, weeklyMinutes: [0, 0, 0, 0, 0, 0, 0], visitedPhases: [], exploredRooms: [], favoriteQuotes: [], journal: [], volume: 70 };
   syncDailyAndWeeklyState();
   document.getElementById("resetConfirmBar").classList.add("hidden");
   syncSettingsUI(); renderProfile(); renderJournal(); applyPhaseAndClock();
@@ -1531,23 +1610,24 @@ document.getElementById("confirmResetBtn").addEventListener("click", () => {
 
 /* ---------- 15. Partikel Alam, Tanggal Khusus & Hujan ---------- */
 function startParticles(mode = "star") {
-  currentParticleMode = mode;
+  const isSilent = Boolean(todayEvent?.silent);
+  currentParticleMode = isSilent ? "star" : mode;
   const canvas = document.getElementById("particleCanvas");
   const ctx = canvas.getContext("2d");
   const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
   resize();
   window.addEventListener("resize", resize);
 
-  const count = mode === "lantern" ? 18 : mode === "firefly" ? 26 : 32;
+  const count = isSilent ? 10 : currentParticleMode === "lantern" ? 18 : currentParticleMode === "firefly" ? 26 : 32;
   const items = Array.from({ length: count }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,
-    r: mode === "lantern" ? 4.5 + Math.random() * 4.5 : mode === "petal" ? 2.8 + Math.random() * 2.8 : mode === "firefly" ? 1.4 + Math.random() * 1.5 : 0.7 + Math.random() * 1.1,
-    vy: mode === "petal" ? 0.45 + Math.random() * 0.65 : mode === "lantern" ? -(0.28 + Math.random() * 0.45) : (Math.random() - 0.5) * 0.14,
-    vx: mode === "petal" ? 0.25 + Math.random() * 0.4 : (Math.random() - 0.5) * 0.2,
-    a: mode === "star" ? 0.18 + Math.random() * 0.4 : 0.28 + Math.random() * 0.55,
+    r: currentParticleMode === "lantern" ? 4.5 + Math.random() * 4.5 : currentParticleMode === "petal" ? 2.8 + Math.random() * 2.8 : currentParticleMode === "firefly" ? 1.4 + Math.random() * 1.5 : 0.7 + Math.random() * 1.1,
+    vy: currentParticleMode === "petal" ? 0.45 + Math.random() * 0.65 : currentParticleMode === "lantern" ? -(0.28 + Math.random() * 0.45) : (Math.random() - 0.5) * (isSilent ? 0.04 : 0.14),
+    vx: currentParticleMode === "petal" ? 0.25 + Math.random() * 0.4 : (Math.random() - 0.5) * (isSilent ? 0.05 : 0.2),
+    a: isSilent ? 0.09 + Math.random() * 0.16 : currentParticleMode === "star" ? 0.18 + Math.random() * 0.4 : 0.28 + Math.random() * 0.55,
     phase: Math.random() * Math.PI * 2,
-    speed: 0.014 + Math.random() * 0.022
+    speed: isSilent ? 0.008 + Math.random() * 0.01 : 0.014 + Math.random() * 0.022
   }));
 
   const drops = Array.from({ length: 58 }, () => ({
@@ -1591,7 +1671,7 @@ function startParticles(mode = "star") {
         ctx.restore();
       });
 
-      if (isRaining && state.weather) {
+      if (!isSilent && isRaining && state.weather) {
         ctx.strokeStyle = activePhase === "siang" ? "rgba(44,110,99,0.28)" : "rgba(210,232,255,0.26)";
         ctx.lineWidth = 1.1; ctx.beginPath();
         drops.forEach((d) => {
@@ -1607,8 +1687,57 @@ function startParticles(mode = "star") {
   tick();
 }
 
+/* ---------- 16. Splash Screen & Paralaks Halus Desktop ---------- */
+function initSplashScreen() {
+  const splash = document.getElementById("splashScreen");
+  if (!splash) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finish = () => {
+    if (splash.classList.contains("is-done")) return;
+    splash.classList.add("is-done");
+    setTimeout(() => { splash.style.display = "none"; }, 660);
+  };
+  if (!state.motion || reduced || todayEvent?.silent) {
+    splash.classList.add("is-done");
+    splash.style.display = "none";
+    return;
+  }
+  splash.addEventListener("click", finish, { once: true });
+  setTimeout(finish, 1450);
+}
+
+function initParallax() {
+  if (!window.matchMedia("(pointer: fine)").matches) return;
+  const layers = [document.getElementById("bgLayerA"), document.getElementById("bgLayerB")].filter(Boolean);
+  if (!layers.length) return;
+  let rafId = 0;
+  let nextX = 0;
+  let nextY = 0;
+  const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const apply = () => {
+    rafId = 0;
+    const x = !state.motion || reducedQuery.matches || todayEvent?.silent ? 0 : nextX;
+    const y = !state.motion || reducedQuery.matches || todayEvent?.silent ? 0 : nextY;
+    layers.forEach((layer) => {
+      layer.style.setProperty("--px", `${x.toFixed(2)}px`);
+      layer.style.setProperty("--py", `${y.toFixed(2)}px`);
+    });
+  };
+
+  window.addEventListener("pointermove", (e) => {
+    const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
+    const ny = e.clientY / Math.max(1, window.innerHeight) - 0.5;
+    nextX = Math.max(-10, Math.min(10, -nx * 20));
+    nextY = Math.max(-10, Math.min(10, -ny * 20));
+    if (!rafId) rafId = requestAnimationFrame(apply);
+  }, { passive: true });
+}
+
 /* ---------- Inisialisasi ---------- */
-const todayEvent = getTodaySpecialEvent();
+if (todayEvent?.silent) {
+  document.body.classList.add("nyepi-silent");
+}
 initStaticIcons();
 populateCitySelects();
 preloadPhaseImages();
@@ -1624,6 +1753,8 @@ renderProfile();
 renderJournal();
 updateTimerUI();
 syncSettingsUI();
+initSplashScreen();
+initParallax();
 startParticles(todayEvent ? todayEvent.effect : "star");
 fetchWeather(false);
 fetchPrayerTimes(false);

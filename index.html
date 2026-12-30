@@ -17,9 +17,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@300;400&family=Inter:wght@300;400;500;600&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Marcellus&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./animations.css" />
 </head>
 <body>
-  <!-- Lapisan Latar Belakang 4 Waktu (Dual-layer crossfade) -->
+  <!-- Splash Screen Awal (orbit ring menggambar diri -> bintang menyala -> memudar) -->
+  <div class="splash-screen" id="splashScreen" aria-hidden="true">
+    <div class="splash-stack">
+      <div class="splash-core">
+        <svg class="splash-orbit" viewBox="0 0 150 150">
+          <defs>
+            <linearGradient id="splashGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6EE7B7" />
+              <stop offset="55%" stop-color="#E2F8F0" />
+              <stop offset="100%" stop-color="#F6B97E" />
+            </linearGradient>
+          </defs>
+          <circle class="splash-orbit-path" cx="75" cy="75" r="68" />
+        </svg>
+        <img src="./assets/logo/logo-nebulora-mark.png" alt="" class="splash-logo" />
+      </div>
+      <span class="splash-wordmark">NEBULORA</span>
+    </div>
+  </div>
+
+  <!-- Lapisan Latar Belakang 4 Waktu (Dual-layer crossfade + paralaks halus) -->
   <div class="bg-layer is-active" id="bgLayerA" aria-hidden="true"></div>
   <div class="bg-layer" id="bgLayerB" aria-hidden="true"></div>
   <div class="atmosphere-layer" aria-hidden="true"></div>
@@ -129,20 +150,12 @@
       <div class="carousel-dots" id="carouselDots" aria-label="Indikator ruang"></div>
     </main>
 
-    <!-- Bottom Bar: Kiri = Pill Cuaca & Jam | Kanan = Tentang · Privasi · Kontak -->
+    <!-- Bottom Bar (Wireframe Final Terkunci: hanya pill cuaca kiri bawah; info pindah ke Pengaturan) -->
     <footer class="bottom-bar">
       <button type="button" class="weather-pill" id="weatherPill" popovertarget="weatherPopover" aria-label="Detail cuaca dan waktu">
         <span class="weather-icon" id="weatherIcon" aria-hidden="true"></span>
-        <span id="weatherSummary">Cerah · 24°C · Malam · 21:00</span>
+        <span id="weatherSummary">Cerah · 23°C · Malam · 21:00</span>
       </button>
-
-      <nav class="footer-links" aria-label="Tautan Informasi">
-        <button type="button" class="footer-link-btn" data-info="tentang">Tentang</button>
-        <span class="footer-sep" aria-hidden="true">·</span>
-        <button type="button" class="footer-link-btn" data-info="privasi">Privasi</button>
-        <span class="footer-sep" aria-hidden="true">·</span>
-        <button type="button" class="footer-link-btn" data-info="kontak">Kontak</button>
-      </nav>
     </footer>
   </div>
 
@@ -208,7 +221,7 @@
     <div class="stats-grid">
       <div class="stat-card"><strong id="statStreak">1 HR</strong><span>Streak</span></div>
       <div class="stat-card"><strong id="statSessions">0</strong><span>Modul</span></div>
-      <div class="stat-card"><strong id="statMinutes">0 m</strong><span>Waktu</span></div>
+      <div class="stat-card"><strong id="statMinutes">0 m</strong><span>Belajar</span></div>
     </div>
 
     <!-- Diagram Garis Progres 7 Hari (Glow + Draw Animation) -->
@@ -252,6 +265,13 @@
       </div>
       <button type="button" class="panel-close" data-close aria-label="Tutup">&times;</button>
     </header>
+    <div class="atlas-progress hidden" id="atlasProgressWrap">
+      <div class="sub-card-head">
+        <span class="muted-small">Progres Eksplorasi</span>
+        <span class="muted-small" id="atlasProgressLabel">0 / 4 ruang</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="atlasProgressFill"></div></div>
+    </div>
     <div class="atlas-map" id="atlasMap"></div>
     <div class="atlas-preview hidden" id="atlasPreview"></div>
     <p class="atlas-caption muted-small" id="atlasCaption">Peta Ruang Utama</p>
@@ -372,7 +392,6 @@
       <button type="button" class="mood-btn is-active" data-mood="Tenang" data-icon="moodCalm" title="Tenang" aria-label="Tenang"></button>
       <button type="button" class="mood-btn" data-mood="Semangat" data-icon="moodHappy" title="Semangat" aria-label="Semangat"></button>
       <button type="button" class="mood-btn" data-mood="Fokus" data-icon="moodFocus" title="Fokus" aria-label="Fokus"></button>
-      <button type="button" class="mood-btn" data-mood="Syukur" data-icon="moodGrateful" title="Syukur" aria-label="Syukur"></button>
       <button type="button" class="mood-btn" data-mood="Lelah" data-icon="moodTired" title="Lelah" aria-label="Lelah"></button>
     </div>
     <textarea id="journalInput" class="glass-textarea" rows="4" maxlength="2000" placeholder="Tulis renungan hari ini..." aria-label="Catatan jurnal"></textarea>
@@ -428,6 +447,13 @@
       <span>Audio Tanggal Khusus</span>
       <label class="switch"><input type="checkbox" id="toggleSpecialAudio" checked /><span class="slider"></span></label>
     </div>
+    <div class="setting-block volume-block">
+      <div class="sub-card-head">
+        <label class="setting-title" for="volumeSlider" style="margin-bottom:0">Volume Suara Alam &amp; Khusus</label>
+        <span class="muted-small" id="volumeValue">70%</span>
+      </div>
+      <input type="range" id="volumeSlider" class="glass-range" min="0" max="100" value="70" />
+    </div>
     <div class="setting-row">
       <span>Notifikasi &amp; Suara Azan</span>
       <div class="inline-actions">
@@ -460,7 +486,7 @@
     </div>
 
     <div class="setting-block info-links">
-      <span class="setting-title">Informasi</span>
+      <span class="setting-title">Informasi &amp; Bantuan</span>
       <div class="pill-group">
         <button type="button" class="seg-pill" data-info="tentang">Tentang</button>
         <button type="button" class="seg-pill" data-info="privasi">Privasi</button>
@@ -469,12 +495,17 @@
     </div>
   </dialog>
 
-  <!-- 9. Modal Info -->
+  <!-- 9. Modal Informasi & Bantuan (Bertab: Tentang | Privasi | Kontak) -->
   <dialog class="glass-dialog" id="panelInfo" aria-labelledby="infoTitle">
     <header class="panel-header">
-      <h2 id="infoTitle">Tentang Nebulora</h2>
+      <h2 id="infoTitle">Informasi &amp; Bantuan</h2>
       <button type="button" class="panel-close" data-close aria-label="Tutup">&times;</button>
     </header>
+    <div class="pill-group info-tabs" id="infoTabs" role="tablist" aria-label="Tab informasi">
+      <button type="button" role="tab" class="seg-pill is-active" data-info-tab="tentang">Tentang</button>
+      <button type="button" role="tab" class="seg-pill" data-info-tab="privasi">Privasi</button>
+      <button type="button" role="tab" class="seg-pill" data-info-tab="kontak">Kontak</button>
+    </div>
     <p class="info-body" id="infoBody"></p>
     <div class="info-extra" id="infoExtra"></div>
   </dialog>

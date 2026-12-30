@@ -164,15 +164,18 @@ html[data-phase="malam"] body { background: linear-gradient(180deg, #070B1E 0%, 
 /* ---------- Latar Belakang + Atmosfer CSS ---------- */
 .bg-layer {
   position: fixed;
-  inset: 0;
+  inset: -16px;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   opacity: 0;
-  transition: opacity 1.1s var(--ease-calm);
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.03);
+  transition: opacity 1.1s var(--ease-calm), transform 420ms var(--ease-calm);
+  will-change: transform, opacity;
   z-index: 0;
 }
 .bg-layer.is-active { opacity: 1; }
+body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.52); }
 
 .atmosphere-layer {
   position: fixed;
@@ -195,16 +198,6 @@ html[data-phase="malam"] body { background: linear-gradient(180deg, #070B1E 0%, 
 }
 [data-phase="siang"] .atmosphere-layer {
   background: radial-gradient(65% 45% at 62% 16%, rgba(255, 255, 255, 0.28), transparent 68%);
-}
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-motion) .atmosphere-layer {
-    animation: auroraDrift 18s ease-in-out infinite alternate;
-  }
-}
-@keyframes auroraDrift {
-  0% { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.36; }
-  50% { transform: translate3d(2%, 1.5%, 0) scale(1.04); opacity: 0.56; }
-  100% { transform: translate3d(-1%, 2%, 0) scale(1.02); opacity: 0.40; }
 }
 
 .bg-scrim {
@@ -267,37 +260,6 @@ html[data-phase="malam"] body { background: linear-gradient(180deg, #070B1E 0%, 
   height: 80px;
   background: radial-gradient(circle, rgba(255, 252, 232, 0.92) 0%, rgba(110, 231, 183, 0.48) 38%, transparent 72%);
   opacity: 0;
-}
-.portal-overlay.is-active .po-emblem { animation: poEmblemPulse 850ms var(--ease-calm) forwards; }
-.portal-overlay.is-active .po-ring-1 { animation: poRingExpand 850ms var(--ease-calm) forwards; }
-.portal-overlay.is-active .po-ring-2 { animation: poRingExpand 850ms 140ms var(--ease-calm) forwards; }
-.portal-overlay.is-active .po-swirl-1 { animation: poSwirlSpin 850ms var(--ease-calm) forwards; }
-.portal-overlay.is-active .po-swirl-2 { animation: poSwirlSpinRev 850ms var(--ease-calm) forwards; }
-.portal-overlay.is-active .po-burst { animation: poBurstFlash 850ms var(--ease-calm) forwards; }
-
-@keyframes poEmblemPulse {
-  0% { transform: scale(0.75); opacity: 0.4; }
-  45% { transform: scale(1.16); opacity: 1; }
-  100% { transform: scale(1.45); opacity: 0; }
-}
-@keyframes poRingExpand {
-  0% { transform: scale(0.8); opacity: 0.9; }
-  100% { transform: scale(4.2); opacity: 0; }
-}
-@keyframes poSwirlSpin {
-  0% { transform: scale(0.6) rotate(0deg); opacity: 0; }
-  50% { opacity: 0.9; }
-  100% { transform: scale(2.8) rotate(140deg); opacity: 0; }
-}
-@keyframes poSwirlSpinRev {
-  0% { transform: scale(0.7) rotate(0deg); opacity: 0; }
-  45% { opacity: 0.7; }
-  100% { transform: scale(3.4) rotate(-110deg); opacity: 0; }
-}
-@keyframes poBurstFlash {
-  0% { transform: scale(0.5); opacity: 0; }
-  55% { transform: scale(3.6); opacity: 0.85; }
-  100% { transform: scale(6.5); opacity: 0; }
 }
 
 /* ---------- Shell & Top Bar ---------- */
@@ -441,20 +403,6 @@ html[data-phase="malam"] body { background: linear-gradient(180deg, #070B1E 0%, 
 }
 .nav-icon-btn:hover {
   box-shadow: 0 0 26px var(--glass-glow-strong), inset 0 2px 8px var(--glass-inner-rim);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .nav-icon-btn:hover { transform: translateY(-2px) scale(1.04); }
-  .nav-icon-btn:hover::before { animation: orbHalo 1.2s ease-out infinite; }
-  .nav-icon-btn.is-rippling::before { animation: orbRipple 580ms var(--ease-calm) forwards; }
-  .nav-icon-btn.is-rippling::after { animation: orbRipple 580ms 120ms var(--ease-calm) forwards; }
-}
-@keyframes orbHalo {
-  0% { transform: scale(0.95); opacity: 0.6; }
-  100% { transform: scale(1.36); opacity: 0; }
-}
-@keyframes orbRipple {
-  0% { transform: scale(0.9); opacity: 0.95; }
-  100% { transform: scale(1.95); opacity: 0; }
 }
 
 /* ---------- Hero Tengah ---------- */
@@ -710,16 +658,6 @@ html[data-phase="malam"] body { background: linear-gradient(180deg, #070B1E 0%, 
 .sp-2 { top: -4px; right: 14%; width: 8px; height: 8px; }
 .sp-3 { bottom: -8px; left: 26%; width: 7px; height: 7px; }
 .sp-4 { bottom: -4px; right: 20%; }
-@media (prefers-reduced-motion: no-preference) {
-  .portal-btn-wrap:hover .portal-spark { animation: sparkTwinkle 1.4s ease-in-out infinite; }
-  .portal-btn-wrap:hover .sp-2 { animation-delay: 0.25s; }
-  .portal-btn-wrap:hover .sp-3 { animation-delay: 0.55s; }
-  .portal-btn-wrap:hover .sp-4 { animation-delay: 0.8s; }
-}
-@keyframes sparkTwinkle {
-  0%, 100% { opacity: 0; transform: scale(0.5); }
-  50% { opacity: 0.95; transform: scale(1.25) translateY(-3px); }
-}
 
 /* 3 staggered concentric click ripple waves */
 .portal-wave {
@@ -730,15 +668,6 @@ html[data-phase="malam"] body { background: linear-gradient(180deg, #070B1E 0%, 
   opacity: 0;
   pointer-events: none;
   z-index: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .portal-btn-wrap.is-entering .w-1 { animation: waveExpand 720ms var(--ease-calm) forwards; }
-  .portal-btn-wrap.is-entering .w-2 { animation: waveExpand 720ms 120ms var(--ease-calm) forwards; }
-  .portal-btn-wrap.is-entering .w-3 { animation: waveExpand 720ms 240ms var(--ease-calm) forwards; }
-}
-@keyframes waveExpand {
-  0% { transform: scale(1); opacity: 0.92; }
-  100% { transform: scale(1.52, 2.05); opacity: 0; }
 }
 
 .carousel-dots { display: flex; gap: 9px; margin-top: 4px; }
@@ -1100,17 +1029,6 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
   stroke-dasharray: 420;
   stroke-dashoffset: 420;
 }
-@media (prefers-reduced-motion: no-preference) {
-  dialog[open] .chart-line-draw {
-    animation: drawChartLine 1.1s var(--ease-calm) 120ms forwards;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .chart-line-draw { stroke-dashoffset: 0; }
-}
-@keyframes drawChartLine {
-  to { stroke-dashoffset: 0; }
-}
 
 /* Grid Lencana Segienam Asli (01_Koleksi_50_Logo_Lencana_Nebulora.jpg) */
 .badges-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -1186,7 +1104,7 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
   transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
 }
 .atlas-node:hover { border-color: var(--glass-border); box-shadow: 0 0 18px var(--glass-glow); }
-@media (prefers-reduced-motion: no-preference) { .atlas-node:hover { transform: translateY(-2px); } }
+.atlas-node.is-visited { border-color: var(--glass-border); background: color-mix(in srgb, var(--glass-surface-strong) 88%, var(--glass-border) 12%); }
 .atlas-node.is-hub { grid-column: 1 / -1; border-color: var(--glass-border); box-shadow: 0 0 22px var(--glass-glow); }
 .atlas-preview {
   margin: 8px 0;
@@ -1472,6 +1390,37 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
 }
 .inline-actions { display: flex; align-items: center; gap: 8px; }
 .info-links { margin-top: 14px; margin-bottom: 0; }
+.info-tabs { margin-bottom: 12px; }
+.volume-block { padding: 10px 0 6px; margin-bottom: 2px; border-bottom: 1px solid color-mix(in srgb, var(--text-muted) 24%, transparent); }
+.glass-range {
+  width: 100%;
+  accent-color: var(--glass-border);
+  cursor: pointer;
+  margin-top: 6px;
+}
+.atlas-progress {
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border-soft);
+  background: var(--glass-surface);
+}
+.progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 24%, transparent);
+  overflow: hidden;
+  margin-top: 4px;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--glass-border);
+  box-shadow: 0 0 10px var(--glass-glow);
+  transition: width 480ms var(--ease-calm);
+}
 .info-body { font-size: 0.9rem; line-height: 1.65; color: var(--text-muted); }
 .info-extra { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
 .info-link-pill {
@@ -1513,15 +1462,6 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
 .switch input:checked + .slider { background: var(--glass-border); }
 .switch input:checked + .slider::before { transform: translateX(18px); }
 .switch input:focus-visible + .slider { outline: 2px solid var(--glass-border); outline-offset: 2px; }
-
-/* Toggle Animasi Alam (Pengguna Manual) */
-body.reduce-motion #particleCanvas,
-body.reduce-motion .atmosphere-layer { display: none; }
-body.reduce-motion .bg-layer,
-body.reduce-motion .ui-chrome,
-body.reduce-motion .nav-icon-btn,
-body.reduce-motion .portal-btn,
-body.reduce-motion .carousel-arrow { transition-duration: 0.12s; }
 
 /* ---------- Responsif Mobile ---------- */
 @media (max-width: 640px) {

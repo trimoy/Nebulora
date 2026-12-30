@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Status" src="https://img.shields.io/badge/status-siap%20deploy-6EE7B7?style=flat-square&labelColor=0B1026" />
+  <a href="https://trimoy.github.io/Nebulora/"><img alt="Live" src="https://img.shields.io/badge/demo-GitHub%20Pages-6EE7B7?style=flat-square&labelColor=0B1026" /></a>
   <img alt="Kutipan" src="https://img.shields.io/badge/kutipan-100%20terverifikasi-F6B97E?style=flat-square&labelColor=0B1026" />
   <img alt="Tipografi" src="https://img.shields.io/badge/tipografi-105%20gaya-FCD3A1?style=flat-square&labelColor=0B1026" />
   <img alt="Teknologi" src="https://img.shields.io/badge/stack-HTML%20%C2%B7%20CSS%20%C2%B7%20ES%20Modules-6EE7B7?style=flat-square&labelColor=0B1026" />
@@ -20,21 +20,22 @@
 
 ## Fitur Utama
 
-- **Tema 4 Fase Waktu Otomatis (`Fajar`, `Siang`, `Senja`, `Malam`)** — Transisi latar *dual-layer crossfade* responsif (desktop & mobile) beserta palet *glassmorphism* dan pendar tepi (*rim accent*) dinamis.
+- **Splash Screen & Animasi Terpisah (`animations.css`)** — Animasi orbit logo menggambar diri → bintang menyala → memudar halus (klik untuk lewati), transisi portal logo, *orb halo & ripple*, *double-rim portal* dengan 3 gelombang klik, paralaks latar halus khusus desktop (`±10px`), dan dukungan penuh `prefers-reduced-motion`.
+- **Tema 4 Fase Waktu Otomatis (`Fajar`, `Siang`, `Senja`, `Malam`)** — Transisi latar *dual-layer crossfade* responsif (desktop & mobile) pada `04:30`, `07:00`, `16:30`, dan `18:30`, beserta palet *glassmorphism* dan pendar tepi (*rim accent*) dinamis.
 - **100 Kutipan Terverifikasi (`q001`–`q100`) & 105 Gaya Tipografi** — Kurasi kutipan tokoh dunia dan Nusantara dalam 6 kategori lengkap dengan sorotan `accentKeyword`, ornamen tipografi sesuai katalog `styleId 1–105`, tombol navigasi/acak/favorit/salin, serta modal **Perpustakaan Kutipan** untuk mencari dan memfilter.
 - **Carousel 5 Portal & Atlas 2 Tingkat** — Mendukung klik panah, indikator titik, tombol panah keyboard, dan gestur *swipe* layar sentuh:
-  1. `RUANG BELAJAR` — Peta 2 tingkat menuju Ilmu Alam, Kosmos, Sejarah, dan Filsafat.
+  1. `RUANG BELAJAR` — Peta 2 tingkat menuju Ilmu Alam, Kosmos, Sejarah, dan Filsafat lengkap dengan **bilah progres eksplorasi** tersimpan lokal.
   2. `PERPUSTAKAAN` — Pencarian & kurasi seluruh 100 kutipan serta daftar Favorit.
   3. `GALERI ALAM` — Pratinjau dan pemilihan langsung lanskap 4 waktu.
   4. `OBSERVATORIUM` — Siklus fase waktu, hitung mundur pergantian fase, **Jadwal Salat** harian (Aladhan/Kemenag), dan kalender tanggal khusus terdekat.
   5. `RUANG REFLEKSI` — Akses cepat ke Jurnal / Logbook harian.
 - **Cuaca Langsung & Popover Detail** — Terintegrasi dengan Open-Meteo (tanpa API key) untuk 8 kota Indonesia atau GPS otomatis, lengkap dengan mode *offline fallback*, rentang suhu, kelembapan, kecepatan angin, dan efek partikel hujan otomatis saat cuaca hujan.
-- **Panel Profil Lengkap** — Unggah foto avatar (otomatis dikompresi ke 256×256), sunting nama *inline*, kartu metrik (`Streak`, `Sesi`, `Waktu`), **grafik garis progres 7 hari (`Sen–Min`)**, dan **8 lencana pencapaian segienam**.
+- **Panel Profil Lengkap** — Unggah foto avatar (otomatis dikompresi ke 256×256), sunting nama *inline*, kartu metrik (`Streak`, `Modul`, `Belajar`), **grafik garis progres 7 hari (`Sen–Min`)** beranimasi *glow*, dan **50 aset lencana segienam asli**.
 - **Timer Fokus Akurat (*Drift-free*)** — Berbasis *wall-clock* sehingga tetap presisi walau tab di latar belakang, dilengkapi preset (`15m`, `25m`, `45m`, `60m`, kustom), mode Istirahat, hitung mundur di judul tab, suara lonceng Web Audio, dan pencatatan otomatis ke grafik mingguan.
-- **Jurnal / Logbook Aman** — Pilihan 5 suasana hati (*Tenang*, *Semangat*, *Fokus*, *Syukur*, *Lelah*), perenderan teks bebas XSS, hapus per catatan, dan ekspor `.txt`.
+- **Jurnal / Logbook Aman** — Pilihan 4 suasana hati (*Tenang*, *Semangat*, *Fokus*, *Lelah*), perenderan teks bebas XSS, hapus per catatan, dan ekspor `.txt`.
 - **Mode Pemandangan (*Zen Mode*)** — Menyembunyikan seluruh antarmuka agar menyisakan pemandangan danau dan pegunungan secara penuh.
-- **Pengingat Azan & Audio Suasana** — Audio suasana berbasis *Web Audio API* (*brown noise* lembut yang adaptif terhadap fase waktu dan hujan) serta pemutaran `./assets/audio/azan.mp3` otomatis maupun tes manual.
-- **Partikel Alam & 19 Tanggal Khusus** — Efek `star`, `lantern` (28 Maret Ulang Tahun, Hari Guru, Halloween), `petal` (Kartini, Hari Ibu, Hari Batik, Pahlawan, Kasih Sayang), `firefly` (Hari Bumi, Hardiknas, Hari Tani), `sparkle` (Tahun Baru, Kemerdekaan RI, Pancasila, Sumpah Pemuda, Natal, HAM), dan `rain`.
+- **Pengaturan Audio, Volume & Info Bertab** — *Slider* volume langsung (0–100%) untuk audio suasana & lonceng, pengingat `./assets/audio/azan.mp3` otomatis maupun tes manual, serta bagian **Informasi & Bantuan** dengan modal bertab (*Tentang*, *Privasi*, *Kontak*) sehingga beranda tetap bersih.
+- **Partikel Alam, Tanggal Khusus & Mode Hening Nyepi** — 22 tanggal tetap tahunan (`28 Maret 2007`, Solstis/Musik, Hari Remaja, Hari Pria, dll.) + 25 tanggal hari besar keagamaan/lunar resmi **SKB 3 Menteri 2026 & 2027**, termasuk **Mode Hening Total** otomatis saat Hari Suci Nyepi (`2026-03-19`, `2027-03-08`).
 - **Privasi Penuh & Cadangan Lokal** — Tanpa akun, tanpa pelacak, seluruh data tersimpan di `localStorage` dengan fitur **Ekspor/Impor JSON**.
 
 ---
@@ -43,10 +44,11 @@
 
 ```text
 Nebulora/
-├── index.html                  # Kerangka utama, native <dialog> & [popover] cuaca
+├── index.html                  # Kerangka utama, splash screen, native <dialog> & [popover] cuaca
 ├── styles.css                  # Sistem tema 4 waktu, glassmorphism, & 105 gaya tipografi
+├── animations.css              # Seluruh keyframe, splash, portal swirl, aurora, & reduce-motion
 ├── app.js                      # Logika utama (ES Module)
-├── events.js                   # Kalender 19 tanggal khusus & helper jadwal terdekat
+├── events.js                   # 22 tanggal tetap + 25 hari besar SKB 3 Menteri 2026–2027
 ├── quotes.js                   # Batch 1: 100 kutipan terverifikasi (q001–q100)
 ├── typography.js               # Pemetaan lengkap styleId 1–105 ke font & ornamen
 ├── icons.js                    # Ikon vektor line-art SVG seragam (tanpa emoji)
@@ -105,10 +107,10 @@ Lalu buka `http://localhost:8080` di browser.
 
 | Fase | Rentang Waktu | Karakter Kaca (*Glassmorphism*) | Rim Accent |
 | :--- | :--- | :--- | :--- |
-| **Fajar** | `04:00 – 07:00` | Kaca ungu-emas hangat | `#F6B97E` |
-| **Siang** | `07:00 – 16:00` | Kaca kabut putih jernih | `#2C6E63` |
-| **Senja** | `16:00 – 19:00` | Kaca nila-koral hangat | `#FCD3A1` |
-| **Malam** | `19:00 – 04:00` | Kaca biru kosmik gelap | `#6EE7B7` |
+| **Fajar** | `04:30 – 07:00` | Kaca ungu-emas hangat | `#F6B97E` |
+| **Siang** | `07:00 – 16:30` | Kaca kabut putih jernih | `#2C6E63` |
+| **Senja** | `16:30 – 18:30` | Kaca nila-koral hangat | `#FCD3A1` |
+| **Malam** | `18:30 – 04:30` | Kaca biru kosmik gelap | `#6EE7B7` |
 
 ---
 
