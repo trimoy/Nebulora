@@ -1,0 +1,18 @@
+{
+  "name": "Nebulora — Ruang Utama",
+  "short_name": "Nebulora",
+  "description": "Portal pengetahuan, ketenangan, dan alam Indonesia dengan tema 4 waktu otomatis.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B1026",
+  "theme_color": "#0B1026",
+  "icons": [
+    {
+      "src": "./assets/logo/logo-nebulora-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

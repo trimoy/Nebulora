@@ -4,54 +4,67 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nebulora — Ruang Utama</title>
+  <meta name="description" content="Nebulora — Portal pengetahuan, ketenangan, dan alam Indonesia dengan tema 4 fase waktu otomatis, 100 kutipan terkurasi, 105 gaya tipografi, timer fokus, dan jurnal lokal." />
+  <meta name="theme-color" content="#0B1026" id="metaThemeColor" />
+  <meta property="og:title" content="Nebulora — Ruang Utama" />
+  <meta property="og:description" content="Portal pengetahuan, ketenangan, dan alam Indonesia dengan tema 4 waktu otomatis." />
+  <meta property="og:image" content="./assets/logo/logo-nebulora-horizontal.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" href="./assets/logo/logo-nebulora-icon.png" />
+  <link rel="apple-touch-icon" href="./assets/logo/logo-nebulora-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@300;400&family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@300;400&family=Inter:wght@300;400;500;600&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Marcellus&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Lapisan Latar Belakang 4 Waktu -->
-  <div class="bg-layer" id="bgLayer" aria-hidden="true"></div>
+  <!-- Lapisan Latar Belakang 4 Waktu (Dual-layer crossfade agar mulus) -->
+  <div class="bg-layer is-active" id="bgLayerA" aria-hidden="true"></div>
+  <div class="bg-layer" id="bgLayerB" aria-hidden="true"></div>
   <div class="bg-scrim" aria-hidden="true"></div>
 
-  <!-- Lapisan Partikel Alam & Tanggal Khusus -->
+  <!-- Lapisan Partikel Alam, Cuaca & Tanggal Khusus -->
   <canvas id="particleCanvas" aria-hidden="true"></canvas>
 
-  <!-- Notifikasi Mengambang (Azan, Cuaca Hujan, Tanggal Khusus, Timer Selesai) -->
+  <!-- Notifikasi Mengambang -->
   <div class="floating-notif" id="floatingNotif" role="status" aria-live="polite">
     <span class="notif-icon" id="notifIcon"></span>
     <span class="notif-text" id="notifText"></span>
-    <button class="notif-close" id="notifClose" aria-label="Tutup notifikasi">&times;</button>
+    <button type="button" class="notif-close" id="notifClose" aria-label="Tutup notifikasi">&times;</button>
   </div>
 
   <!-- UI Utama (Disembunyikan saat Mode Pemandangan aktif) -->
   <div class="app-shell ui-chrome">
     <!-- Top Bar -->
     <header class="top-bar">
-      <a href="#beranda" class="brand" aria-label="Nebulora Beranda">
-        <img src="./assets/logo/logo-nebulora-horizontal.jpg" alt="Nebulora" class="logo-desktop" />
-        <img src="./assets/logo/logo-nebulora-icon.png" alt="Nebulora" class="logo-mobile" />
+      <a href="#beranda" class="brand" id="brandHome" aria-label="Nebulora Beranda">
+        <img src="./assets/logo/logo-nebulora-icon.png" alt="Logo Nebulora" class="logo-mark" width="38" height="38" />
+        <span class="brand-wordmark">
+          <strong class="brand-name">NEBULORA</strong>
+          <span class="brand-tag">Portal Pengetahuan &amp; Alam</span>
+        </span>
       </a>
 
+      <!-- 6 Ikon Bulat Sejajar (Urutan Wireframe Final Terkunci) -->
       <nav class="icon-nav" aria-label="Menu Utama">
-        <button class="nav-icon-btn" data-panel="panelProfil" title="Profil" aria-label="Buka Profil">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.87 3.13-7 7-7s7 3.13 7 7"/></svg>
+        <button type="button" class="nav-icon-btn" data-panel="panelProfil" title="Profil" aria-label="Buka Profil">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.87 3.13-7 7-7s7 3.13 7 7"/></svg>
         </button>
-        <button class="nav-icon-btn" data-panel="panelAtlas" title="Atlas" aria-label="Buka Atlas">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg>
+        <button type="button" class="nav-icon-btn" data-panel="panelAtlas" title="Atlas" aria-label="Buka Atlas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg>
         </button>
-        <button class="nav-icon-btn" data-panel="panelTimer" title="Timer Fokus" aria-label="Buka Timer Fokus">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>
+        <button type="button" class="nav-icon-btn" data-panel="panelTimer" title="Timer Fokus" aria-label="Buka Timer Fokus">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>
         </button>
-        <button class="nav-icon-btn" data-panel="panelJurnal" title="Jurnal" aria-label="Buka Jurnal">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5a2 2 0 012-2h11a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5z"/><path d="M8 7h7M8 11h7M8 15h4"/></svg>
+        <button type="button" class="nav-icon-btn" data-panel="panelJurnal" title="Jurnal" aria-label="Buka Jurnal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h11a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5z"/><path d="M8 7h7M8 11h7M8 15h4"/></svg>
         </button>
-        <button class="nav-icon-btn" id="btnZenMode" title="Mode Pemandangan" aria-label="Aktifkan Mode Pemandangan">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        <button type="button" class="nav-icon-btn" id="btnZenMode" title="Mode Pemandangan" aria-label="Aktifkan Mode Pemandangan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
-        <button class="nav-icon-btn" data-panel="panelPengaturan" title="Pengaturan" aria-label="Buka Pengaturan">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+        <button type="button" class="nav-icon-btn" data-panel="panelPengaturan" title="Pengaturan" aria-label="Buka Pengaturan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
         </button>
       </nav>
     </header>
@@ -62,218 +75,374 @@
       <p class="greeting-line" id="greetingLine">Selamat malam · Rabu, 30 Desember 2026</p>
 
       <figure class="quote-stage" id="quoteStage">
+        <span class="quote-ornament" id="quoteOrnament" aria-hidden="true"></span>
         <blockquote class="quote-text" id="quoteText"></blockquote>
         <figcaption class="quote-author" id="quoteAuthor"></figcaption>
+        <div class="quote-actions" role="group" aria-label="Navigasi kutipan">
+          <button type="button" class="q-act-btn" id="quotePrevBtn" title="Kutipan sebelumnya" aria-label="Kutipan sebelumnya">&lsaquo;</button>
+          <button type="button" class="q-act-btn" id="quoteFavBtn" title="Simpan ke favorit" aria-label="Simpan kutipan ke favorit">♡</button>
+          <button type="button" class="q-act-btn" id="quoteShuffleBtn" title="Kutipan acak" aria-label="Kutipan acak">↻</button>
+          <button type="button" class="q-act-btn" id="quoteCopyBtn" title="Salin kutipan" aria-label="Salin kutipan">⧉</button>
+          <button type="button" class="q-act-btn" id="quoteNextBtn" title="Kutipan berikutnya" aria-label="Kutipan berikutnya">&rsaquo;</button>
+          <span class="quote-style-badge" id="quoteStyleBadge"></span>
+        </div>
       </figure>
 
-      <div class="portal-carousel">
-        <button class="carousel-arrow" id="portalPrev" aria-label="Ruang sebelumnya">&lsaquo;</button>
-        <button class="portal-btn" id="portalBtn">
+      <div class="portal-carousel" id="portalCarousel">
+        <button type="button" class="carousel-arrow" id="portalPrev" aria-label="Ruang sebelumnya">&lsaquo;</button>
+        <button type="button" class="portal-btn" id="portalBtn">
+          <span class="portal-icon" id="portalIcon" aria-hidden="true">✦</span>
           <span class="portal-title" id="portalTitle">RUANG BELAJAR</span>
           <span class="portal-sub" id="portalSub">Klik untuk masuk</span>
         </button>
-        <button class="carousel-arrow" id="portalNext" aria-label="Ruang berikutnya">&rsaquo;</button>
+        <button type="button" class="carousel-arrow" id="portalNext" aria-label="Ruang berikutnya">&rsaquo;</button>
       </div>
       <div class="carousel-dots" id="carouselDots" aria-label="Indikator ruang"></div>
     </main>
 
-    <!-- Kiri Bawah: Pill Cuaca, Suhu, Fase & Jam Real-Time -->
+    <!-- Bottom Bar: Kiri = Pill Cuaca & Jam | Kanan = Tentang · Privasi · Kontak -->
     <footer class="bottom-bar">
-      <div class="weather-pill" id="weatherPill" role="button" tabindex="0" aria-label="Detail cuaca dan waktu">
-        <span id="weatherIcon">🌙</span>
+      <button type="button" class="weather-pill" id="weatherPill" popovertarget="weatherPopover" aria-label="Detail cuaca dan waktu">
+        <span id="weatherIcon" aria-hidden="true">🌙</span>
         <span id="weatherSummary">Cerah · 24°C · Malam · 21:00</span>
-      </div>
+      </button>
+
+      <nav class="footer-links" aria-label="Tautan Informasi">
+        <button type="button" class="footer-link-btn" data-info="tentang">Tentang</button>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <button type="button" class="footer-link-btn" data-info="privasi">Privasi</button>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <button type="button" class="footer-link-btn" data-info="kontak">Kontak</button>
+      </nav>
     </footer>
   </div>
 
+  <!-- Popover Detail Cuaca (Native Popover API tethered ke #weatherPill) -->
+  <div id="weatherPopover" popover="auto" class="weather-popover">
+    <div class="wp-header">
+      <div>
+        <strong class="wp-city" id="wpCity">Jakarta, ID</strong>
+        <p class="wp-cond" id="wpCond">Cerah · Terasa 26°C</p>
+      </div>
+      <button type="button" class="icon-mini wp-refresh" id="wpRefreshBtn" title="Perbarui cuaca" aria-label="Perbarui cuaca">↻</button>
+    </div>
+    <div class="wp-temp-range" id="wpTempRange">24° – 31°C</div>
+    <div class="wp-meta">
+      <div class="wp-stat"><span>Kelembapan</span><strong id="wpHumidity">72%</strong></div>
+      <div class="wp-stat"><span>Angin</span><strong id="wpWind">11 km/j</strong></div>
+    </div>
+    <p class="wp-next-phase" id="wpNextPhase">Fajar mulai 04:00</p>
+    <div class="wp-footer">
+      <label class="sr-only" for="wpCitySelect">Pilih kota</label>
+      <select id="wpCitySelect" class="glass-select mini-select"></select>
+      <button type="button" class="outline-btn mini" id="wpOpenObsBtn">Observatorium</button>
+    </div>
+  </div>
+
   <!-- Tombol Pemulihan Mode Pemandangan -->
-  <button class="zen-restore-pill" id="btnExitZen" aria-label="Tampilkan UI kembali">
+  <button type="button" class="zen-restore-pill" id="btnExitZen" aria-label="Tampilkan antarmuka kembali">
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
     <span>Tampilkan UI</span>
   </button>
 
-  <!-- ================= PANEL MODAL ================= -->
+  <!-- ================= PANEL MODAL (<dialog>) ================= -->
 
   <!-- 1. Panel Profil -->
-  <div class="panel-backdrop" id="panelProfil">
-    <section class="glass-panel" role="dialog" aria-labelledby="titleProfil">
-      <header class="panel-header">
-        <h2 id="titleProfil">Profil</h2>
-        <button class="panel-close" data-close>&times;</button>
-      </header>
-      <div class="profile-identity">
-        <div class="avatar-wrap">
-          <img id="avatarImg" alt="Avatar Penjelajah" />
-          <label class="avatar-upload" title="Ganti foto avatar">
-            <input type="file" id="avatarInput" accept="image/*" hidden />
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          </label>
-        </div>
-        <div class="profile-name-row">
-          <span id="profileName">Penjelajah</span>
-          <button class="icon-mini" id="editNameBtn" title="Ubah nama">✎</button>
-        </div>
-        <p class="muted-small">Bergabung 2026</p>
-      </div>
-      <div class="stats-grid">
-        <div class="stat-card"><strong id="statStreak">0</strong><span>Streak</span></div>
-        <div class="stat-card"><strong id="statSessions">0</strong><span>Sesi</span></div>
-        <div class="stat-card"><strong id="statMinutes">0 m</strong><span>Fokus</span></div>
-      </div>
-      <div class="setting-row compact-row">
-        <span>Pengingat Azan</span>
-        <label class="switch">
-          <input type="checkbox" id="toggleAzanProfil" />
-          <span class="slider"></span>
+  <dialog class="glass-dialog" id="panelProfil" aria-labelledby="titleProfil">
+    <header class="panel-header">
+      <h2 id="titleProfil">Profil</h2>
+      <button type="button" class="panel-close" data-close aria-label="Tutup">&times;</button>
+    </header>
+    <div class="profile-identity">
+      <div class="avatar-wrap">
+        <img id="avatarImg" alt="Avatar Penjelajah" />
+        <label class="avatar-upload" title="Ganti foto avatar" aria-label="Ganti foto avatar">
+          <input type="file" id="avatarInput" accept="image/*" hidden />
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </label>
       </div>
-    </section>
-  </div>
+      <div class="profile-name-row" id="profileNameView">
+        <span id="profileName">Penjelajah</span>
+        <button type="button" class="icon-mini" id="editNameBtn" title="Ubah nama" aria-label="Ubah nama">✎</button>
+      </div>
+      <form class="profile-name-form hidden" id="profileNameForm">
+        <input type="text" id="profileNameInput" class="glass-input compact" maxlength="28" aria-label="Nama panggilan" />
+        <button type="submit" class="outline-btn mini">Simpan</button>
+      </form>
+      <p class="muted-small">Bergabung 2026</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><strong id="statStreak">1 HR</strong><span>Streak</span></div>
+      <div class="stat-card"><strong id="statSessions">0</strong><span>Sesi</span></div>
+      <div class="stat-card"><strong id="statMinutes">0 m</strong><span>Waktu</span></div>
+    </div>
+
+    <!-- Diagram Garis Progres 7 Hari -->
+    <div class="sub-card">
+      <div class="sub-card-head">
+        <h3 class="sub-heading">Statistik Progres</h3>
+        <span class="muted-small" id="weeklyTotalLabel">0 m pekan ini</span>
+      </div>
+      <div class="chart-wrap" id="weeklyChartWrap" role="img" aria-label="Grafik menit fokus selama 7 hari"></div>
+    </div>
+
+    <!-- Lencana Pencapaian Segienam -->
+    <div class="sub-card">
+      <div class="sub-card-head">
+        <h3 class="sub-heading">Lencana</h3>
+        <span class="muted-small" id="badgeCountLabel">0 / 8 diraih</span>
+      </div>
+      <div class="badges-grid" id="badgesGrid"></div>
+      <p class="muted-small badge-hint" id="badgeHint">Pilih lencana untuk melihat cara meraihnya.</p>
+    </div>
+
+    <div class="setting-row compact-row">
+      <span>Pengingat Azan</span>
+      <label class="switch">
+        <input type="checkbox" id="toggleAzanProfil" />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </dialog>
 
   <!-- 2. Panel Atlas 2 Tingkat -->
-  <div class="panel-backdrop" id="panelAtlas">
-    <section class="glass-panel panel-wide" role="dialog" aria-labelledby="titleAtlas">
-      <header class="panel-header">
-        <div class="atlas-header-left">
-          <button class="atlas-back hidden" id="atlasBackBtn">&lsaquo; Kembali ke Nebulora</button>
-          <h2 id="titleAtlas">Atlas</h2>
-        </div>
-        <button class="panel-close" data-close>&times;</button>
-      </header>
-      <div class="atlas-map" id="atlasMap"></div>
-      <p class="atlas-caption muted-small" id="atlasCaption">Peta Ruang Utama</p>
-    </section>
-  </div>
+  <dialog class="glass-dialog dialog-wide" id="panelAtlas" aria-labelledby="titleAtlas">
+    <header class="panel-header">
+      <div class="atlas-header-left">
+        <button type="button" class="atlas-back hidden" id="atlasBackBtn">&lsaquo; Kembali ke Nebulora</button>
+        <h2 id="titleAtlas">Atlas</h2>
+      </div>
+      <button type="button" class="panel-close" data-close aria-label="Tutup">&times;</button>
+    </header>
+    <div class="atlas-map" id="atlasMap"></div>
+    <div class="atlas-preview hidden" id="atlasPreview"></div>
+    <p class="atlas-caption muted-small" id="atlasCaption">Peta Ruang Utama</p>
+  </dialog>
 
-  <!-- 3. Panel Timer Fokus -->
-  <div class="panel-backdrop" id="panelTimer">
-    <section class="glass-panel" role="dialog" aria-labelledby="titleTimer">
-      <header class="panel-header">
-        <h2 id="titleTimer">Timer Fokus</h2>
-        <button class="panel-close" data-close>&times;</button>
-      </header>
-      <div class="timer-ring-wrap">
-        <svg class="timer-ring" viewBox="0 0 180 180">
-          <circle class="ring-track" cx="90" cy="90" r="78" />
-          <circle class="ring-progress" id="timerProgress" cx="90" cy="90" r="78" />
-        </svg>
-        <div class="timer-readout">
-          <strong id="timerDisplay">25:00</strong>
-          <span id="timerModeLabel">Fokus</span>
-        </div>
+  <!-- 3. Panel Perpustakaan Kutipan (100 Kutipan Terverifikasi) -->
+  <dialog class="glass-dialog dialog-wide" id="panelPerpustakaan" aria-labelledby="titlePerpustakaan">
+    <header class="panel-header">
+      <div>
+        <h2 id="titlePerpustakaan">Perpustakaan Kutipan</h2>
+        <p class="muted-small" id="libraryCountLabel">100 kutipan terverifikasi · Batch 1</p>
       </div>
-      <div class="pill-group" id="timerModes">
-        <button class="seg-pill is-active" data-mode="focus">Fokus</button>
-        <button class="seg-pill" data-mode="break">Istirahat</button>
-        <button class="seg-pill" data-mode="custom">Kustom</button>
+      <button type="button" class="panel-close" data-close aria-label="Tutup">&times;</button>
+    </header>
+    <div class="library-controls">
+      <input type="search" id="librarySearch" class="glass-input" placeholder="Cari kutipan, tokoh, atau gaya..." aria-label="Cari kutipan" />
+      <div class="pill-group wrap" id="libraryFilterBar"></div>
+    </div>
+    <div class="library-list" id="libraryList"></div>
+  </dialog>
+
+  <!-- 4. Panel Galeri Alam (4 Waktu) -->
+  <dialog class="glass-dialog dialog-wide" id="panelGaleri" aria-labelledby="titleGaleri">
+    <header class="panel-header">
+      <div>
+        <h2 id="titleGaleri">Galeri Alam</h2>
+        <p class="muted-small">Pratinjau &amp; pilih suasana 4 fase waktu danau pegunungan Nebulora</p>
       </div>
-      <div class="custom-timer-row hidden" id="customTimerRow">
-        <input type="number" id="customMinutes" min="1" max="180" value="45" />
+      <button type="button" class="panel-close" data-close aria-label="Tutup">&times;</button>
+    </header>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </dialog>
+
+  <!-- 5. Panel Observatorium (Fase Waktu, Jadwal Salat & Kalender Khusus) -->
+  <dialog class="glass-dialog dialog-wide" id="panelObservatorium" aria-labelledby="titleObservatorium">
+    <header class="panel-header">
+      <div>
+        <h2 id="titleObservatorium">Observatorium</h2>
+        <p class="muted-small" id="obsDateLine">Siklus waktu, jadwal salat, dan kalender khusus</p>
+      </div>
+      <button type="button" class="panel-close" data-close aria-label="Tutup">&times;</button>
+    </header>
+
+    <div class="sub-card">
+      <div class="sub-card-head">
+        <h3 class="sub-heading">Siklus 4 Waktu</h3>
+        <span class="muted-small" id="obsPhaseCountdown"></span>
+      </div>
+      <div class="phase-timeline" id="phaseTimeline"></div>
+    </div>
+
+    <div class="sub-card">
+      <div class="sub-card-head">
+        <h3 class="sub-heading">Jadwal Salat · <span id="prayerCityLabel">Jakarta</span></h3>
+        <button type="button" class="outline-btn mini" id="obsTestAzanBtn">Tes Azan</button>
+      </div>
+      <div class="prayer-grid" id="prayerGrid"></div>
+      <p class="muted-small" id="prayerSourceNote">Menampilkan jadwal lokal; tersinkronisasi harian bila online.</p>
+    </div>
+
+    <div class="sub-card">
+      <div class="sub-card-head">
+        <h3 class="sub-heading">Tanggal Khusus Terdekat</h3>
+      </div>
+      <div class="events-list" id="upcomingEventsList"></div>
+    </div>
+  </dialog>
+
+  <!-- 6. Panel Timer Fokus -->
+  <dialog class="glass-dialog" id="panelTimer" aria-labelledby="titleTimer">
+    <header class="panel-header">
+      <h2 id="titleTimer">Timer Fokus</h2>
+      <button type="button" class="panel-close" data-close aria-label="Tutup">&times;</button>
+    </header>
+    <div class="timer-ring-wrap">
+      <svg class="timer-ring" viewBox="0 0 180 180" aria-hidden="true">
+        <circle class="ring-track" cx="90" cy="90" r="78" />
+        <circle class="ring-progress" id="timerProgress" cx="90" cy="90" r="78" />
+      </svg>
+      <div class="timer-readout">
+        <strong id="timerDisplay">25:00</strong>
+        <span id="timerModeLabel">Fokus</span>
+      </div>
+    </div>
+    <div class="pill-group center-group" id="timerModes">
+      <button type="button" class="seg-pill is-active" data-mode="focus">Fokus</button>
+      <button type="button" class="seg-pill" data-mode="break">Istirahat</button>
+      <button type="button" class="seg-pill" data-mode="custom">Kustom</button>
+    </div>
+    <div class="custom-timer-row hidden" id="customTimerRow">
+      <div class="preset-chips">
+        <button type="button" class="outline-btn mini" data-preset="15">15m</button>
+        <button type="button" class="outline-btn mini" data-preset="45">45m</button>
+        <button type="button" class="outline-btn mini" data-preset="60">60m</button>
+      </div>
+      <div class="custom-input-wrap">
+        <input type="number" id="customMinutes" min="1" max="180" value="45" aria-label="Durasi menit kustom" />
         <span>menit</span>
-        <button class="outline-btn" id="applyCustomTimer">Atur</button>
+        <button type="button" class="outline-btn mini" id="applyCustomTimer">Atur</button>
       </div>
-      <div class="timer-controls">
-        <button class="circle-ctrl" id="timerReset" title="Reset">&#8634;</button>
-        <button class="play-ctrl" id="timerStartPause">Mulai</button>
-        <button class="circle-ctrl" id="timerMute" title="Suara lonceng">🔔</button>
-      </div>
-      <p class="muted-small text-center" id="timerDailyStat">Sesi hari ini · 0 selesai</p>
-    </section>
-  </div>
+    </div>
+    <div class="timer-controls">
+      <button type="button" class="circle-ctrl" id="timerReset" title="Reset" aria-label="Reset timer">&#8634;</button>
+      <button type="button" class="play-ctrl" id="timerStartPause">Mulai</button>
+      <button type="button" class="circle-ctrl" id="timerMute" title="Suara lonceng" aria-label="Bisukan suara lonceng">🔔</button>
+    </div>
+    <p class="muted-small text-center" id="timerDailyStat">Sesi hari ini · 0 selesai</p>
+  </dialog>
 
-  <!-- 4. Panel Jurnal / Logbook -->
-  <div class="panel-backdrop" id="panelJurnal">
-    <section class="glass-panel" role="dialog" aria-labelledby="titleJurnal">
-      <header class="panel-header">
-        <h2 id="titleJurnal">Jurnal</h2>
-        <button class="panel-close" data-close>&times;</button>
-      </header>
-      <p class="muted-small" id="journalDateLabel"></p>
-      <div class="mood-row" id="moodRow">
-        <button class="mood-btn is-active" data-mood="Tenang" title="Tenang">😌</button>
-        <button class="mood-btn" data-mood="Semangat" title="Semangat">😊</button>
-        <button class="mood-btn" data-mood="Fokus" title="Fokus">🤔</button>
-        <button class="mood-btn" data-mood="Lelah" title="Lelah">😔</button>
-      </div>
-      <textarea id="journalInput" class="glass-textarea" rows="4" placeholder="Tulis renungan hari ini..."></textarea>
-      <button class="primary-pill full-width" id="saveJournalBtn">Simpan</button>
-      <div class="journal-list-wrap">
+  <!-- 7. Panel Jurnal / Logbook -->
+  <dialog class="glass-dialog" id="panelJurnal" aria-labelledby="titleJurnal">
+    <header class="panel-header">
+      <h2 id="titleJurnal">Jurnal</h2>
+      <button type="button" class="panel-close" data-close aria-label="Tutup">&times;</button>
+    </header>
+    <p class="muted-small" id="journalDateLabel"></p>
+    <div class="mood-row" id="moodRow" role="radiogroup" aria-label="Pilih suasana hati">
+      <button type="button" class="mood-btn is-active" data-mood="Tenang" title="Tenang" aria-label="Tenang">😌</button>
+      <button type="button" class="mood-btn" data-mood="Semangat" title="Semangat" aria-label="Semangat">😊</button>
+      <button type="button" class="mood-btn" data-mood="Fokus" title="Fokus" aria-label="Fokus">🤔</button>
+      <button type="button" class="mood-btn" data-mood="Syukur" title="Syukur" aria-label="Syukur">🙏</button>
+      <button type="button" class="mood-btn" data-mood="Lelah" title="Lelah" aria-label="Lelah">😔</button>
+    </div>
+    <textarea id="journalInput" class="glass-textarea" rows="4" maxlength="2000" placeholder="Tulis renungan hari ini..." aria-label="Catatan jurnal"></textarea>
+    <div class="journal-actions">
+      <button type="button" class="primary-pill flex-1" id="saveJournalBtn">Simpan</button>
+      <button type="button" class="outline-btn" id="exportJournalBtn" title="Unduh jurnal sebagai .txt">Ekspor</button>
+    </div>
+    <div class="journal-list-wrap">
+      <div class="sub-card-head">
         <h3 class="sub-heading">Catatan Terakhir</h3>
-        <div class="journal-list" id="journalList"></div>
+        <span class="muted-small" id="journalCountLabel">0 catatan</span>
       </div>
-    </section>
-  </div>
+      <div class="journal-list" id="journalList"></div>
+    </div>
+  </dialog>
 
-  <!-- 5. Panel Pengaturan -->
-  <div class="panel-backdrop" id="panelPengaturan">
-    <section class="glass-panel" role="dialog" aria-labelledby="titlePengaturan">
-      <header class="panel-header">
-        <h2 id="titlePengaturan">Pengaturan</h2>
-        <button class="panel-close" data-close>&times;</button>
-      </header>
+  <!-- 8. Panel Pengaturan -->
+  <dialog class="glass-dialog" id="panelPengaturan" aria-labelledby="titlePengaturan">
+    <header class="panel-header">
+      <h2 id="titlePengaturan">Pengaturan</h2>
+      <button type="button" class="panel-close" data-close aria-label="Tutup">&times;</button>
+    </header>
 
-      <div class="setting-block">
-        <span class="setting-title">Tampilan &amp; Waktu</span>
-        <div class="pill-group wrap" id="phaseSelector">
-          <button class="seg-pill is-active" data-phase-choice="auto">Otomatis</button>
-          <button class="seg-pill" data-phase-choice="fajar">Fajar</button>
-          <button class="seg-pill" data-phase-choice="siang">Siang</button>
-          <button class="seg-pill" data-phase-choice="senja">Senja</button>
-          <button class="seg-pill" data-phase-choice="malam">Malam</button>
-        </div>
+    <div class="setting-block">
+      <span class="setting-title">Tampilan &amp; Waktu</span>
+      <div class="pill-group wrap" id="phaseSelector">
+        <button type="button" class="seg-pill is-active" data-phase-choice="auto">Otomatis</button>
+        <button type="button" class="seg-pill" data-phase-choice="fajar">Fajar</button>
+        <button type="button" class="seg-pill" data-phase-choice="siang">Siang</button>
+        <button type="button" class="seg-pill" data-phase-choice="senja">Senja</button>
+        <button type="button" class="seg-pill" data-phase-choice="malam">Malam</button>
       </div>
+    </div>
 
-      <div class="setting-row">
-        <span>Animasi Alam</span>
-        <label class="switch"><input type="checkbox" id="toggleMotion" checked /><span class="slider"></span></label>
-      </div>
-      <div class="setting-row">
-        <span>Cuaca &amp; Lokasi</span>
-        <label class="switch"><input type="checkbox" id="toggleWeather" checked /><span class="slider"></span></label>
-      </div>
-      <div class="setting-row">
-        <span>Suara Alam &amp; Waktu</span>
-        <label class="switch"><input type="checkbox" id="toggleAmbient" /><span class="slider"></span></label>
-      </div>
-      <div class="setting-row">
-        <span>Audio Tanggal Khusus</span>
-        <label class="switch"><input type="checkbox" id="toggleSpecialAudio" checked /><span class="slider"></span></label>
-      </div>
-      <div class="setting-row">
-        <span>Notifikasi &amp; Suara Azan</span>
-        <div class="inline-actions">
-          <button class="outline-btn mini" id="testAzanBtn">Tes</button>
-          <label class="switch"><input type="checkbox" id="toggleAzanSettings" /><span class="slider"></span></label>
-        </div>
-      </div>
-      <div class="setting-row">
-        <span>Data Lokal</span>
-        <button class="outline-btn danger" id="resetDataBtn">Reset Data</button>
-      </div>
+    <div class="setting-block">
+      <label class="setting-title" for="citySelect">Kota (Cuaca &amp; Jadwal Salat)</label>
+      <select id="citySelect" class="glass-select"></select>
+    </div>
 
-      <div class="setting-block info-links">
-        <span class="setting-title">Informasi</span>
-        <div class="pill-group">
-          <button class="seg-pill" data-info="tentang">Tentang</button>
-          <button class="seg-pill" data-info="privasi">Privasi</button>
-          <button class="seg-pill" data-info="kontak">Kontak</button>
-        </div>
+    <div class="setting-row">
+      <span>Animasi Alam</span>
+      <label class="switch"><input type="checkbox" id="toggleMotion" checked /><span class="slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <span>Cuaca &amp; Lokasi</span>
+      <label class="switch"><input type="checkbox" id="toggleWeather" checked /><span class="slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <span>Suara Alam &amp; Waktu</span>
+      <label class="switch"><input type="checkbox" id="toggleAmbient" /><span class="slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <span>Audio Tanggal Khusus</span>
+      <label class="switch"><input type="checkbox" id="toggleSpecialAudio" checked /><span class="slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <span>Notifikasi &amp; Suara Azan</span>
+      <div class="inline-actions">
+        <button type="button" class="outline-btn mini" id="testAzanBtn">Tes</button>
+        <label class="switch"><input type="checkbox" id="toggleAzanSettings" /><span class="slider"></span></label>
       </div>
-    </section>
-  </div>
+    </div>
 
-  <!-- Modal Info (Tentang / Privasi / Kontak) -->
-  <div class="panel-backdrop" id="panelInfo">
-    <section class="glass-panel" role="dialog" aria-labelledby="infoTitle">
-      <header class="panel-header">
-        <h2 id="infoTitle">Tentang Nebulora</h2>
-        <button class="panel-close" data-close>&times;</button>
-      </header>
-      <p class="info-body" id="infoBody"></p>
-    </section>
-  </div>
+    <div class="setting-row">
+      <span>Cadangan Lokal</span>
+      <div class="inline-actions">
+        <button type="button" class="outline-btn mini" id="exportBackupBtn">Ekspor</button>
+        <label class="outline-btn mini file-btn">
+          Impor
+          <input type="file" id="importBackupInput" accept="application/json" hidden />
+        </label>
+      </div>
+    </div>
 
-  <!-- Audio Azan (letakkan file azan.mp3 di ./assets/audio/azan.mp3) -->
+    <div class="setting-row">
+      <span>Data Lokal</span>
+      <button type="button" class="outline-btn danger" id="resetDataBtn">Reset Data</button>
+    </div>
+    <div class="confirm-bar hidden" id="resetConfirmBar">
+      <span>Yakin hapus semua data lokal?</span>
+      <div class="inline-actions">
+        <button type="button" class="outline-btn mini" id="cancelResetBtn">Batal</button>
+        <button type="button" class="outline-btn mini danger" id="confirmResetBtn">Hapus</button>
+      </div>
+    </div>
+
+    <div class="setting-block info-links">
+      <span class="setting-title">Informasi</span>
+      <div class="pill-group">
+        <button type="button" class="seg-pill" data-info="tentang">Tentang</button>
+        <button type="button" class="seg-pill" data-info="privasi">Privasi</button>
+        <button type="button" class="seg-pill" data-info="kontak">Kontak</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 9. Modal Info (Tentang / Privasi / Kontak) -->
+  <dialog class="glass-dialog" id="panelInfo" aria-labelledby="infoTitle">
+    <header class="panel-header">
+      <h2 id="infoTitle">Tentang Nebulora</h2>
+      <button type="button" class="panel-close" data-close aria-label="Tutup">&times;</button>
+    </header>
+    <p class="info-body" id="infoBody"></p>
+    <div class="info-extra" id="infoExtra"></div>
+  </dialog>
+
+  <!-- Audio Azan -->
   <audio id="azanAudio" preload="none" src="./assets/audio/azan.mp3"></audio>
 
   <script type="module" src="./app.js"></script>
