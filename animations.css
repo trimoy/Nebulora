@@ -2,6 +2,9 @@
    NEBULORA — TRANSISI & ANIMASI UTAMA (animations.css)
    Mengikuti cetak biru resmi percakapan perencanaan Nebulora
    dan seluruh storyboard di 03_Aset_Desain_Visual/.
+   Dikontrol terpusat lewat sakelar in-app "Animasi Alam"
+   (body.reduce-motion) agar tetap hidup di laptop Windows/macOS
+   yang menonaktifkan efek visual OS secara bawaan.
    Referensi teknik CSS GitHub:
    - Universal-Coding-Experiments/pulse-ring-2.0
    - mihaiapostol14/pulse-icon-effect
@@ -40,6 +43,11 @@ body,
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+}
+.splash-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 .splash-core {
   position: relative;
@@ -83,22 +91,15 @@ body,
   opacity: 0;
   text-align: center;
 }
-.splash-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  .splash-screen:not(.is-done) .splash-orbit-path {
-    animation: splashDraw 900ms var(--ease-calm) forwards;
-  }
-  .splash-screen:not(.is-done) .splash-logo {
-    animation: splashStarBloom 900ms var(--ease-calm) 260ms forwards;
-  }
-  .splash-screen:not(.is-done) .splash-wordmark {
-    animation: splashTextRise 600ms var(--ease-calm) 480ms forwards;
-  }
+body:not(.reduce-motion) .splash-screen:not(.is-done) .splash-orbit-path {
+  animation: splashDraw 900ms var(--ease-calm) forwards;
+}
+body:not(.reduce-motion) .splash-screen:not(.is-done) .splash-logo {
+  animation: splashStarBloom 900ms var(--ease-calm) 260ms forwards;
+}
+body:not(.reduce-motion) .splash-screen:not(.is-done) .splash-wordmark {
+  animation: splashTextRise 600ms var(--ease-calm) 480ms forwards;
 }
 @keyframes splashDraw {
   to { stroke-dashoffset: 0; }
@@ -113,19 +114,329 @@ body,
   100% { opacity: 0.92; transform: translateY(0); }
 }
 
-/* ---------- 3. Atmosfer Aurora & Paralaks Latar ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-motion) .atmosphere-layer {
-    animation: auroraDrift 18s ease-in-out infinite alternate;
-  }
+/* ---------- 3. Atmosfer Hidup: Aurora, Kabut/Awan, Sinar Matahari & Kilau Air ---------- */
+body:not(.reduce-motion) .atmosphere-layer {
+  animation: auroraDrift 16s ease-in-out infinite alternate;
 }
 @keyframes auroraDrift {
-  0% { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.36; }
-  50% { transform: translate3d(2%, 1.5%, 0) scale(1.04); opacity: 0.56; }
-  100% { transform: translate3d(-1%, 2%, 0) scale(1.02); opacity: 0.40; }
+  0% { transform: translate3d(-2.5%, -1%, 0) scale(1); opacity: 0.42; }
+  50% { transform: translate3d(2.5%, 1.8%, 0) scale(1.05); opacity: 0.68; }
+  100% { transform: translate3d(-1.2%, 2.2%, 0) scale(1.03); opacity: 0.46; }
 }
 
-/* ---------- 4. Transisi Portal Logo (05_Storyboard_Transisi_Logo_Nebulora.jpg) ---------- */
+/* Kabut & Awan Tipis Bergerak (Fajar/Siang/Senja/Malam + dipertebal saat Kabut/Hujan) */
+.mist-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  opacity: 0.48;
+  transition: opacity 900ms var(--ease-calm);
+}
+.mist-layer::before,
+.mist-layer::after {
+  content: "";
+  position: absolute;
+  width: 160%;
+  left: -30%;
+  pointer-events: none;
+  will-change: transform;
+}
+.mist-layer::before {
+  top: 6%;
+  height: 36%;
+  background:
+    radial-gradient(28% 58% at 22% 48%, rgba(255, 255, 255, 0.36), transparent 72%),
+    radial-gradient(32% 52% at 62% 38%, rgba(255, 255, 255, 0.28), transparent 70%),
+    radial-gradient(24% 46% at 86% 62%, rgba(255, 255, 255, 0.24), transparent 72%);
+  filter: blur(22px);
+}
+.mist-layer::after {
+  bottom: 14%;
+  height: 28%;
+  background:
+    radial-gradient(36% 68% at 20% 60%, rgba(255, 255, 255, 0.30), transparent 74%),
+    radial-gradient(34% 62% at 72% 52%, rgba(255, 255, 255, 0.24), transparent 74%);
+  filter: blur(26px);
+}
+[data-phase="malam"] .mist-layer::before {
+  background:
+    radial-gradient(30% 56% at 24% 46%, rgba(110, 231, 183, 0.14), transparent 74%),
+    radial-gradient(34% 52% at 68% 36%, rgba(56, 189, 248, 0.12), transparent 72%);
+}
+[data-phase="malam"] .mist-layer::after {
+  background:
+    radial-gradient(36% 64% at 30% 56%, rgba(186, 230, 253, 0.12), transparent 74%),
+    radial-gradient(32% 58% at 74% 50%, rgba(110, 231, 183, 0.10), transparent 74%);
+}
+[data-phase="fajar"] .mist-layer::after,
+[data-phase="senja"] .mist-layer::after {
+  background:
+    radial-gradient(36% 66% at 25% 58%, rgba(253, 224, 182, 0.28), transparent 74%),
+    radial-gradient(34% 60% at 75% 52%, rgba(246, 185, 126, 0.22), transparent 74%);
+}
+body.weather-mist .mist-layer { opacity: 0.92; }
+body.weather-rain .mist-layer { opacity: 0.72; }
+body.weather-clear .mist-layer { opacity: 0.26; }
+body.nyepi-silent .mist-layer { opacity: 0.18; }
+
+body:not(.reduce-motion) .mist-layer::before {
+  animation: cloudDriftSlow 34s ease-in-out infinite alternate;
+}
+body:not(.reduce-motion) .mist-layer::after {
+  animation: mistDriftLake 22s ease-in-out infinite alternate;
+}
+@keyframes cloudDriftSlow {
+  0% { transform: translate3d(-6%, 0, 0); }
+  100% { transform: translate3d(6%, 1.5%, 0); }
+}
+@keyframes mistDriftLake {
+  0% { transform: translate3d(5%, 0, 0); opacity: 0.65; }
+  50% { transform: translate3d(-2%, -2%, 0); opacity: 0.95; }
+  100% { transform: translate3d(-6%, 1%, 0); opacity: 0.72; }
+}
+
+/* Sinar Matahari / Crepuscular Rays (Siang, Fajar, Senja & Cahaya Bulan Malam) */
+.sunray-layer {
+  position: fixed;
+  inset: -12% -10% auto -10%;
+  height: 78%;
+  pointer-events: none;
+  z-index: 1;
+  transform-origin: 72% -10%;
+  opacity: 0.52;
+  transition: opacity 900ms var(--ease-calm);
+  background: conic-gradient(
+    from 196deg at 72% -6%,
+    transparent 0deg,
+    rgba(255, 252, 232, 0.26) 8deg,
+    transparent 16deg,
+    rgba(255, 248, 220, 0.18) 25deg,
+    transparent 34deg,
+    rgba(255, 252, 235, 0.22) 44deg,
+    transparent 56deg
+  );
+  filter: blur(10px);
+}
+[data-phase="fajar"] .sunray-layer {
+  opacity: 0.44;
+  background: conic-gradient(
+    from 182deg at 52% 4%,
+    transparent 0deg,
+    rgba(253, 214, 164, 0.28) 9deg,
+    transparent 19deg,
+    rgba(246, 185, 126, 0.22) 28deg,
+    transparent 42deg
+  );
+}
+[data-phase="senja"] .sunray-layer {
+  opacity: 0.48;
+  background: conic-gradient(
+    from 185deg at 42% 8%,
+    transparent 0deg,
+    rgba(252, 200, 150, 0.30) 10deg,
+    transparent 20deg,
+    rgba(253, 164, 175, 0.22) 32deg,
+    transparent 46deg
+  );
+}
+[data-phase="malam"] .sunray-layer {
+  opacity: 0.28;
+  background: conic-gradient(
+    from 196deg at 76% -8%,
+    transparent 0deg,
+    rgba(110, 231, 183, 0.16) 9deg,
+    transparent 22deg,
+    rgba(56, 189, 248, 0.12) 36deg,
+    transparent 50deg
+  );
+}
+body.weather-rain .sunray-layer { opacity: 0.10; }
+body.weather-mist .sunray-layer { opacity: 0.20; }
+body.nyepi-silent .sunray-layer { opacity: 0.08; }
+
+body:not(.reduce-motion) .sunray-layer {
+  animation: sunraySway 14s ease-in-out infinite alternate;
+}
+@keyframes sunraySway {
+  0% { transform: rotate(-3deg) scale(1); opacity: 0.36; }
+  50% { transform: rotate(2.5deg) scale(1.04); opacity: 0.62; }
+  100% { transform: rotate(5deg) scale(1.01); opacity: 0.40; }
+}
+
+/* Pantulan Cahaya Air Danau (Water Shimmer) */
+.water-shimmer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 29%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  opacity: 0.56;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0.09) 3px,
+      rgba(255, 255, 255, 0) 9px,
+      rgba(255, 255, 255, 0.05) 14px,
+      rgba(255, 255, 255, 0) 22px
+    );
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 35%, rgba(0, 0, 0, 0.45) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 35%, rgba(0, 0, 0, 0.45) 100%);
+}
+[data-phase="siang"] .water-shimmer {
+  background:
+    radial-gradient(36% 42% at 54% 26%, rgba(255, 255, 255, 0.34), transparent 70%),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      rgba(255, 255, 255, 0.16) 2px,
+      transparent 10px,
+      rgba(200, 240, 244, 0.10) 16px,
+      transparent 24px
+    );
+}
+[data-phase="fajar"] .water-shimmer,
+[data-phase="senja"] .water-shimmer {
+  background:
+    radial-gradient(40% 44% at 50% 24%, rgba(252, 211, 161, 0.28), transparent 72%),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      rgba(253, 214, 164, 0.14) 2px,
+      transparent 10px,
+      rgba(246, 185, 126, 0.09) 17px,
+      transparent 25px
+    );
+}
+[data-phase="malam"] .water-shimmer {
+  background:
+    radial-gradient(36% 46% at 52% 24%, rgba(110, 231, 183, 0.16), transparent 72%),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      rgba(186, 248, 228, 0.12) 2px,
+      transparent 11px,
+      rgba(56, 189, 248, 0.08) 18px,
+      transparent 26px
+    );
+}
+body.nyepi-silent .water-shimmer { opacity: 0.20; }
+body:not(.reduce-motion) .water-shimmer {
+  animation: waterPulse 5.2s ease-in-out infinite alternate;
+}
+@keyframes waterPulse {
+  0% { transform: translate3d(-1.2%, 0, 0) scaleY(0.96); opacity: 0.36; }
+  50% { transform: translate3d(1.2%, 1%, 0) scaleY(1.04); opacity: 0.68; }
+  100% { transform: translate3d(-0.6%, 0, 0) scaleY(0.98); opacity: 0.44; }
+}
+
+/* Cahaya Mengikuti Kursor (Khusus Desktop pointer: fine) */
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transform: translate3d(-500px, -500px, 0);
+  background: radial-gradient(circle, var(--glass-glow) 0%, transparent 66%);
+  filter: blur(8px);
+  transition: opacity 420ms var(--ease-calm);
+  will-change: transform, opacity;
+}
+[data-phase="siang"] .cursor-glow {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.48) 0%, rgba(44, 110, 99, 0.16) 42%, transparent 72%);
+}
+.cursor-glow.is-visible { opacity: 0.62; }
+@media (pointer: coarse) {
+  .cursor-glow { display: none; }
+}
+
+/* ---------- 4. Animasi Teks / Hero & Pergantian Kutipan ---------- */
+body:not(.reduce-motion) .phase-symbol {
+  animation: heroFadeDown 800ms var(--ease-calm) 180ms backwards, symbolFloat 4.8s ease-in-out 980ms infinite alternate;
+}
+body:not(.reduce-motion) .greeting-line {
+  animation: heroFadeUp 820ms var(--ease-calm) 260ms backwards;
+}
+body:not(.reduce-motion) .quote-ornament {
+  animation: ornPulse 3.8s ease-in-out infinite alternate;
+}
+body:not(.reduce-motion) .quote-stage:not(.is-switching) .quote-text {
+  animation: quoteReveal 920ms var(--ease-calm) 340ms backwards;
+}
+body:not(.reduce-motion) .quote-stage.is-entering .quote-text {
+  animation: quoteReveal 680ms var(--ease-calm) both;
+}
+body:not(.reduce-motion) .quote-stage.is-entering .quote-author {
+  animation: heroFadeUp 620ms var(--ease-calm) 120ms both;
+}
+body:not(.reduce-motion) .quote-text .accent-word {
+  animation: accentGlow 4.2s ease-in-out infinite alternate;
+}
+body:not(.reduce-motion) .quote-author {
+  animation: heroFadeUp 780ms var(--ease-calm) 520ms backwards;
+}
+body:not(.reduce-motion) .portal-carousel {
+  animation: heroFadeUp 860ms var(--ease-calm) 600ms backwards;
+}
+body:not(.reduce-motion) .portal-btn {
+  animation: portalBreathe 4.4s ease-in-out infinite alternate;
+}
+body:not(.reduce-motion) .bottom-bar {
+  animation: heroFadeUp 840ms var(--ease-calm) 680ms backwards;
+}
+
+@keyframes heroFadeUp {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes heroFadeDown {
+  0% { opacity: 0; transform: translateY(-10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes quoteReveal {
+  0% { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(4px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes symbolFloat {
+  0% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 6px var(--glass-glow)); }
+  100% { transform: translateY(-5px) scale(1.06); filter: drop-shadow(0 0 14px var(--glass-glow-strong)); }
+}
+@keyframes ornPulse {
+  0% { opacity: 0.45; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1.12); }
+}
+@keyframes accentGlow {
+  0% { text-shadow: 0 0 12px var(--glass-glow); }
+  100% { text-shadow: 0 0 26px var(--glass-glow-strong), 0 0 8px var(--accent); }
+}
+@keyframes portalBreathe {
+  0% {
+    box-shadow:
+      0 0 22px var(--glass-glow),
+      0 8px 26px rgba(0, 0, 0, 0.20),
+      inset 0 2px 10px var(--glass-inner-rim),
+      inset 0 -3px 12px rgba(0, 0, 0, 0.14);
+  }
+  100% {
+    box-shadow:
+      0 0 40px var(--glass-glow-strong),
+      0 10px 30px rgba(0, 0, 0, 0.24),
+      inset 0 2px 14px var(--glass-inner-rim),
+      inset 0 -3px 12px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* ---------- 5. Transisi Portal Logo (05_Storyboard_Transisi_Logo_Nebulora.jpg) ---------- */
 .portal-overlay.is-active .po-emblem { animation: poEmblemPulse 850ms var(--ease-calm) forwards; }
 .portal-overlay.is-active .po-ring-1 { animation: poRingExpand 850ms var(--ease-calm) forwards; }
 .portal-overlay.is-active .po-ring-2 { animation: poRingExpand 850ms 140ms var(--ease-calm) forwards; }
@@ -158,28 +469,26 @@ body,
   100% { transform: scale(6.5); opacity: 0; }
 }
 
-/* ---------- 5. Hover & Klik Orb Kanan Atas (03_Storyboard_Transisi_Panel_Profil) ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  .brand:hover .logo-badge { transform: scale(1.06) rotate(8deg); }
-  .nav-icon-btn:hover { transform: translateY(-2px) scale(1.04); }
-  .nav-icon-btn:hover::before { animation: orbHalo 1.2s ease-out infinite; }
-  .nav-icon-btn.is-rippling::before { animation: orbRipple 580ms var(--ease-calm) forwards; }
-  .nav-icon-btn.is-rippling::after { animation: orbRipple 580ms 120ms var(--ease-calm) forwards; }
-  .carousel-arrow:hover { transform: scale(1.08); }
-  .portal-btn-wrap:hover .portal-btn { transform: translateY(-2px) scale(1.025); }
-  .portal-btn-wrap:active .portal-btn { transform: scale(0.985); }
-  .portal-btn-wrap:hover .portal-spark { animation: sparkTwinkle 1.4s ease-in-out infinite; }
-  .portal-btn-wrap:hover .sp-2 { animation-delay: 0.25s; }
-  .portal-btn-wrap:hover .sp-3 { animation-delay: 0.55s; }
-  .portal-btn-wrap:hover .sp-4 { animation-delay: 0.8s; }
-  .portal-btn-wrap.is-entering .w-1 { animation: waveExpand 720ms var(--ease-calm) forwards; }
-  .portal-btn-wrap.is-entering .w-2 { animation: waveExpand 720ms 120ms var(--ease-calm) forwards; }
-  .portal-btn-wrap.is-entering .w-3 { animation: waveExpand 720ms 240ms var(--ease-calm) forwards; }
-  .atlas-node:hover { transform: translateY(-2px); }
-  .gallery-card:hover img { transform: scale(1.04); }
-  .badge-tile.is-unlocked:hover .badge-img-wrap { transform: scale(1.09); }
-  dialog[open] .chart-line-draw { animation: drawChartLine 1.1s var(--ease-calm) 120ms forwards; }
-}
+/* ---------- 6. Hover & Klik Orb Kanan Atas (03_Storyboard_Transisi_Panel_Profil) ---------- */
+body:not(.reduce-motion) .brand:hover .logo-badge { transform: scale(1.06) rotate(8deg); }
+body:not(.reduce-motion) .nav-icon-btn:hover { transform: translateY(-2px) scale(1.04); }
+body:not(.reduce-motion) .nav-icon-btn:hover::before { animation: orbHalo 1.2s ease-out infinite; }
+body:not(.reduce-motion) .nav-icon-btn.is-rippling::before { animation: orbRipple 580ms var(--ease-calm) forwards; }
+body:not(.reduce-motion) .nav-icon-btn.is-rippling::after { animation: orbRipple 580ms 120ms var(--ease-calm) forwards; }
+body:not(.reduce-motion) .carousel-arrow:hover { transform: scale(1.08); }
+body:not(.reduce-motion) .portal-btn-wrap:hover .portal-btn { transform: translateY(-2px) scale(1.025); }
+body:not(.reduce-motion) .portal-btn-wrap:active .portal-btn { transform: scale(0.985); }
+body:not(.reduce-motion) .portal-btn-wrap:hover .portal-spark { animation: sparkTwinkle 1.4s ease-in-out infinite; }
+body:not(.reduce-motion) .portal-btn-wrap:hover .sp-2 { animation-delay: 0.25s; }
+body:not(.reduce-motion) .portal-btn-wrap:hover .sp-3 { animation-delay: 0.55s; }
+body:not(.reduce-motion) .portal-btn-wrap:hover .sp-4 { animation-delay: 0.8s; }
+body:not(.reduce-motion) .portal-btn-wrap.is-entering .w-1 { animation: waveExpand 720ms var(--ease-calm) forwards; }
+body:not(.reduce-motion) .portal-btn-wrap.is-entering .w-2 { animation: waveExpand 720ms 120ms var(--ease-calm) forwards; }
+body:not(.reduce-motion) .portal-btn-wrap.is-entering .w-3 { animation: waveExpand 720ms 240ms var(--ease-calm) forwards; }
+body:not(.reduce-motion) .atlas-node:hover { transform: translateY(-2px); }
+body:not(.reduce-motion) .gallery-card:hover img { transform: scale(1.04); }
+body:not(.reduce-motion) .badge-tile.is-unlocked:hover .badge-img-wrap { transform: scale(1.09); }
+body:not(.reduce-motion) dialog[open] .chart-line-draw { animation: drawChartLine 1.1s var(--ease-calm) 120ms forwards; }
 
 @keyframes orbHalo {
   0% { transform: scale(0.95); opacity: 0.6; }
@@ -201,7 +510,7 @@ body,
   to { stroke-dashoffset: 0; }
 }
 
-/* ---------- 6. Partikel CSS Tanggal Khusus ---------- */
+/* ---------- 7. Partikel CSS Tanggal Khusus ---------- */
 @keyframes floatLanternUp {
   0% { transform: translateY(110vh) translateX(0) scale(0.8); opacity: 0; }
   12% { opacity: 0.9; }
@@ -218,17 +527,20 @@ body,
   50% { opacity: 1; transform: scale(1.15); }
 }
 
-/* ---------- 7. Mode Kurangi Gerak ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .chart-line-draw { stroke-dashoffset: 0; }
-  .glass-dialog, .glass-dialog::backdrop, .weather-popover { transition-duration: 0.12s; }
-  .splash-screen { display: none; }
-}
+/* ---------- 8. Mode Kurangi Gerak (Sakelar In-App "Animasi Alam") ---------- */
 body.reduce-motion #particleCanvas,
 body.reduce-motion .atmosphere-layer,
+body.reduce-motion .mist-layer,
+body.reduce-motion .sunray-layer,
+body.reduce-motion .water-shimmer,
+body.reduce-motion .cursor-glow,
 body.reduce-motion .splash-screen { display: none; }
+body.reduce-motion .chart-line-draw { stroke-dashoffset: 0; }
 body.reduce-motion .bg-layer,
 body.reduce-motion .ui-chrome,
 body.reduce-motion .nav-icon-btn,
 body.reduce-motion .portal-btn,
-body.reduce-motion .carousel-arrow { transition-duration: 0.12s; }
+body.reduce-motion .carousel-arrow,
+body.reduce-motion .glass-dialog,
+body.reduce-motion .glass-dialog::backdrop,
+body.reduce-motion .weather-popover { transition-duration: 0.12s; }

@@ -20,8 +20,8 @@
 
 ## Fitur Utama
 
-- **Splash Screen & Animasi Terpisah (`animations.css`)** — Animasi orbit logo menggambar diri → bintang menyala → memudar halus (klik untuk lewati), transisi portal logo, *orb halo & ripple*, *double-rim portal* dengan 3 gelombang klik, paralaks latar halus khusus desktop (`±10px`), dan dukungan penuh `prefers-reduced-motion`.
-- **Tema 4 Fase Waktu Otomatis (`Fajar`, `Siang`, `Senja`, `Malam`)** — Transisi latar *dual-layer crossfade* responsif (desktop & mobile) pada `04:30`, `07:00`, `16:30`, dan `18:30`, beserta palet *glassmorphism* dan pendar tepi (*rim accent*) dinamis.
+- **Animasi Pemandangan Hidup (`animations.css` & Canvas HiDPI)** — Splash screen orbit logo → bintang menyala → memudar halus, paralaks latar desktop (`±10px`), cahaya & debu bintang mengikuti kursor, *aurora drift*, kabut/awan bergerak, sinar matahari (*crepuscular rays*), pantulan cahaya air (*water shimmer*), **burung melintas** (Fajar/Siang/Senja), **bintang jatuh** & kunang-kunang (Malam), daun pinus melayang (Siang), animasi teks hero & pergantian kutipan (*blur-to-sharp* + *accent glow*), *portal swirl*, *orb halo & ripple*, serta *double-rim portal* 3 gelombang. Seluruh animasi dikontrol langsung lewat sakelar in-app **Animasi Alam** agar tetap berjalan lancar meski efek visual OS laptop dimatikan.
+- **Tema 4 Fase Waktu Otomatis (`Fajar`, `Siang`, `Senja`, `Malam`)** — Transisi latar *dual-layer crossfade* responsif (desktop & mobile) pada `04:30`, `07:00`, `16:30`, dan `18:30`, lengkap dengan burung/bintang jatuh saat berpindah fase serta palet *glassmorphism* dinamis.
 - **100 Kutipan Terverifikasi (`q001`–`q100`) & 105 Gaya Tipografi** — Kurasi kutipan tokoh dunia dan Nusantara dalam 6 kategori lengkap dengan sorotan `accentKeyword`, ornamen tipografi sesuai katalog `styleId 1–105`, tombol navigasi/acak/favorit/salin, serta modal **Perpustakaan Kutipan** untuk mencari dan memfilter.
 - **Carousel 5 Portal & Atlas 2 Tingkat** — Mendukung klik panah, indikator titik, tombol panah keyboard, dan gestur *swipe* layar sentuh:
   1. `RUANG BELAJAR` — Peta 2 tingkat menuju Ilmu Alam, Kosmos, Sejarah, dan Filsafat lengkap dengan **bilah progres eksplorasi** tersimpan lokal.
@@ -29,7 +29,7 @@
   3. `GALERI ALAM` — Pratinjau dan pemilihan langsung lanskap 4 waktu.
   4. `OBSERVATORIUM` — Siklus fase waktu, hitung mundur pergantian fase, **Jadwal Salat** harian (Aladhan/Kemenag), dan kalender tanggal khusus terdekat.
   5. `RUANG REFLEKSI` — Akses cepat ke Jurnal / Logbook harian.
-- **Cuaca Langsung & Popover Detail** — Terintegrasi dengan Open-Meteo (tanpa API key) untuk 8 kota Indonesia atau GPS otomatis, lengkap dengan mode *offline fallback*, rentang suhu, kelembapan, kecepatan angin, dan efek partikel hujan otomatis saat cuaca hujan.
+- **Cuaca Langsung, Popover Detail & Efek Cuaca** — Terintegrasi dengan Open-Meteo (tanpa API key) untuk 8 kota Indonesia atau GPS otomatis (*offline fallback*), lengkap dengan **hujan menetes, cipratan, dan riak air konsentris di danau** saat cuaca hujan. Tersedia juga pemilih **Efek Cuaca** (`Live` / `Hujan` / `Kabut` / `Cerah`) di popover cuaca & `Pengaturan` untuk menikmati suasana hujan atau kabut kapan saja.
 - **Panel Profil Lengkap** — Unggah foto avatar (otomatis dikompresi ke 256×256), sunting nama *inline*, kartu metrik (`Streak`, `Modul`, `Belajar`), **grafik garis progres 7 hari (`Sen–Min`)** beranimasi *glow*, dan **50 aset lencana segienam asli**.
 - **Timer Fokus Akurat (*Drift-free*)** — Berbasis *wall-clock* sehingga tetap presisi walau tab di latar belakang, dilengkapi preset (`15m`, `25m`, `45m`, `60m`, kustom), mode Istirahat, hitung mundur di judul tab, suara lonceng Web Audio, dan pencatatan otomatis ke grafik mingguan.
 - **Jurnal / Logbook Aman** — Pilihan 4 suasana hati (*Tenang*, *Semangat*, *Fokus*, *Lelah*), perenderan teks bebas XSS, hapus per catatan, dan ekspor `.txt`.

@@ -305,9 +305,7 @@ body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.52); }
   display: block;
 }
 .brand:hover .logo-badge { box-shadow: 0 0 28px var(--glass-glow-strong); }
-@media (prefers-reduced-motion: no-preference) {
-  .brand:hover .logo-badge { transform: scale(1.06) rotate(8deg); }
-}
+body:not(.reduce-motion) .brand:hover .logo-badge { transform: scale(1.06) rotate(8deg); }
 
 .brand-wordmark { display: flex; flex-direction: column; line-height: 1.1; }
 .brand-name {
@@ -584,9 +582,7 @@ body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.52); }
   transition: transform var(--dur-fast) var(--ease-calm), border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
 .carousel-arrow:hover { border-color: var(--glass-border); box-shadow: 0 0 22px var(--glass-glow); }
-@media (prefers-reduced-motion: no-preference) {
-  .carousel-arrow:hover { transform: scale(1.08); }
-}
+body:not(.reduce-motion) .carousel-arrow:hover { transform: scale(1.08); }
 
 .portal-btn-wrap { position: relative; display: inline-grid; place-items: center; }
 
@@ -628,9 +624,7 @@ body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.52); }
     0 10px 30px rgba(0, 0, 0, 0.26),
     inset 0 2px 14px var(--glass-inner-rim);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .portal-btn-wrap:hover .portal-btn { transform: translateY(-2px) scale(1.025); }
-}
+body:not(.reduce-motion) .portal-btn-wrap:hover .portal-btn { transform: translateY(-2px) scale(1.025); }
 
 .portal-icon {
   color: var(--accent);
@@ -773,16 +767,12 @@ body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.52); }
   border-bottom: 1.8px solid var(--glass-border);
   transform: rotate(45deg);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .weather-popover { transform: translateY(8px); }
-}
+.weather-popover { transform: translateY(8px); }
 .weather-popover:is(:popover-open, .\:popover-open):where(:not([data-closing])) {
   opacity: 1;
   @starting-style { opacity: 0; }
-  @media (prefers-reduced-motion: no-preference) {
-    transform: translateY(0);
-    @starting-style { transform: translateY(8px); }
-  }
+  transform: translateY(0);
+  @starting-style { transform: translateY(8px); }
 }
 @supports (position-area: block-start) {
   .weather-popover {
@@ -813,6 +803,24 @@ body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.52); }
 .wp-stat span { font-size: 0.68rem; color: var(--text-muted); }
 .wp-stat strong { font-size: 0.85rem; }
 .wp-next-phase { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px; }
+.wp-fx-block {
+  margin-bottom: 10px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--text-muted) 22%, transparent);
+}
+.wp-fx-label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.wp-fx-pills .seg-pill { padding: 4px 10px; font-size: 0.72rem; }
+.os-motion-hint {
+  margin: 2px 0 8px;
+  line-height: 1.4;
+  font-size: 0.72rem;
+  opacity: 0.86;
+}
 .wp-footer { display: flex; gap: 8px; align-items: center; }
 
 /* ---------- Mode Pemandangan (Zen Mode) ---------- */
@@ -912,10 +920,8 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .glass-dialog { transform: translateY(12px) scale(0.96); }
-  .glass-dialog.profile-anchored { transform: translateY(-10px) scale(0.96); }
-}
+.glass-dialog { transform: translateY(12px) scale(0.96); }
+.glass-dialog.profile-anchored { transform: translateY(-10px) scale(0.96); }
 
 .glass-dialog::backdrop {
   background-color: rgba(5, 10, 24, 0);
@@ -928,18 +934,13 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
 .glass-dialog[open]:where(:not([data-closing])) {
   opacity: 1;
   @starting-style { opacity: 0; }
-  @media (prefers-reduced-motion: no-preference) {
-    transform: translateY(0) scale(1);
-    @starting-style { transform: translateY(12px) scale(0.96); }
-  }
+  transform: translateY(0) scale(1);
+  @starting-style { transform: translateY(12px) scale(0.96); }
   &::backdrop {
     background-color: rgba(5, 10, 24, 0.36);
     backdrop-filter: blur(3px);
     @starting-style { background-color: rgba(5, 10, 24, 0); backdrop-filter: blur(0px); }
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .glass-dialog, .glass-dialog::backdrop, .weather-popover { transition-duration: 0.12s; }
 }
 
 .panel-header {
@@ -1079,9 +1080,7 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
 }
 .badge-tile.is-locked .badge-img { opacity: 0.40; filter: grayscale(0.8) contrast(0.9); }
 .badge-tile.is-unlocked .badge-img-wrap { filter: drop-shadow(0 0 10px var(--glass-glow-strong)); }
-@media (prefers-reduced-motion: no-preference) {
-  .badge-tile.is-unlocked:hover .badge-img-wrap { transform: scale(1.09); }
-}
+body:not(.reduce-motion) .badge-tile.is-unlocked:hover .badge-img-wrap { transform: scale(1.09); }
 .badge-label { font-size: 0.62rem; color: var(--text-muted); text-align: center; line-height: 1.2; font-weight: 500; }
 .badge-hint { margin-top: 6px; text-align: center; }
 
@@ -1150,7 +1149,7 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
   transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
 .gallery-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s var(--ease-calm); }
-@media (prefers-reduced-motion: no-preference) { .gallery-card:hover img { transform: scale(1.04); } }
+body:not(.reduce-motion) .gallery-card:hover img { transform: scale(1.04); }
 .gallery-card.is-active, .gallery-card:hover { border-color: var(--glass-border); box-shadow: 0 0 22px var(--glass-glow); }
 .gallery-card-label {
   position: absolute;

@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@300;400&family=Inter:wght@300;400;500;600&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Marcellus&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="./animations.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261230b" />
+  <link rel="stylesheet" href="./animations.css?v=20261230b" />
 </head>
 <body>
   <!-- Splash Screen Awal (orbit ring menggambar diri -> bintang menyala -> memudar) -->
@@ -43,11 +43,15 @@
   <!-- Lapisan Latar Belakang 4 Waktu (Dual-layer crossfade + paralaks halus) -->
   <div class="bg-layer is-active" id="bgLayerA" aria-hidden="true"></div>
   <div class="bg-layer" id="bgLayerB" aria-hidden="true"></div>
+  <div class="sunray-layer" aria-hidden="true"></div>
   <div class="atmosphere-layer" aria-hidden="true"></div>
+  <div class="mist-layer" aria-hidden="true"></div>
+  <div class="water-shimmer" aria-hidden="true"></div>
   <div class="bg-scrim" aria-hidden="true"></div>
 
-  <!-- Lapisan Partikel Alam, Cuaca & Tanggal Khusus -->
+  <!-- Lapisan Partikel Alam, Hujan, Riak Air, Burung, Bintang Jatuh & Tanggal Khusus -->
   <canvas id="particleCanvas" aria-hidden="true"></canvas>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
   <!-- Overlay Transisi Portal Logo (sesuai 05_Storyboard_Transisi_Logo_Nebulora.jpg) -->
   <div class="portal-overlay" id="portalOverlay" aria-hidden="true">
@@ -173,7 +177,16 @@
       <div class="wp-stat"><span>Kelembapan</span><strong id="wpHumidity">72%</strong></div>
       <div class="wp-stat"><span>Angin</span><strong id="wpWind">11 km/j</strong></div>
     </div>
-    <p class="wp-next-phase" id="wpNextPhase">Fajar mulai 04:00</p>
+    <p class="wp-next-phase" id="wpNextPhase">Fajar mulai 04:30</p>
+    <div class="wp-fx-block">
+      <span class="wp-fx-label">Efek Cuaca</span>
+      <div class="pill-group wp-fx-pills" id="wpWeatherFx">
+        <button type="button" class="seg-pill is-active" data-weather-fx="auto">Live</button>
+        <button type="button" class="seg-pill" data-weather-fx="rain">Hujan</button>
+        <button type="button" class="seg-pill" data-weather-fx="mist">Kabut</button>
+        <button type="button" class="seg-pill" data-weather-fx="clear">Cerah</button>
+      </div>
+    </div>
     <div class="wp-footer">
       <label class="sr-only" for="wpCitySelect">Pilih kota</label>
       <select id="wpCitySelect" class="glass-select mini-select"></select>
@@ -435,6 +448,16 @@
       <span>Animasi Alam</span>
       <label class="switch"><input type="checkbox" id="toggleMotion" checked /><span class="slider"></span></label>
     </div>
+    <p class="muted-small hidden os-motion-hint" id="osMotionHint">Sistem perangkat mengaktifkan Kurangi Gerak — sakelar di atas tetap mengontrol animasi Nebulora.</p>
+    <div class="setting-block">
+      <span class="setting-title">Efek Cuaca Latar</span>
+      <div class="pill-group wrap" id="weatherFxSelector">
+        <button type="button" class="seg-pill is-active" data-weather-fx="auto">Otomatis</button>
+        <button type="button" class="seg-pill" data-weather-fx="rain">Hujan</button>
+        <button type="button" class="seg-pill" data-weather-fx="mist">Kabut</button>
+        <button type="button" class="seg-pill" data-weather-fx="clear">Cerah</button>
+      </div>
+    </div>
     <div class="setting-row">
       <span>Cuaca &amp; Lokasi</span>
       <label class="switch"><input type="checkbox" id="toggleWeather" checked /><span class="slider"></span></label>
@@ -513,6 +536,6 @@
   <!-- Audio Azan -->
   <audio id="azanAudio" preload="none" src="./assets/audio/azan.mp3"></audio>
 
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=20261230b"></script>
 </body>
 </html>

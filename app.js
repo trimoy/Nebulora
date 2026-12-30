@@ -38,6 +38,7 @@ const defaultState = {
   cityId: "jakarta",
   motion: true,
   weather: true,
+  weatherFx: "auto",
   ambient: false,
   specialAudio: true,
   volume: 70,
@@ -81,6 +82,7 @@ function loadState() {
     if (!Array.isArray(merged.exploredRooms)) merged.exploredRooms = [];
     if (!Array.isArray(merged.favoriteQuotes)) merged.favoriteQuotes = [];
     if (!Array.isArray(merged.journal)) merged.journal = [];
+    if (!["auto", "rain", "mist", "clear"].includes(merged.weatherFx)) merged.weatherFx = "auto";
     const vol = Number(merged.volume);
     merged.volume = Number.isFinite(vol) ? Math.min(100, Math.max(0, Math.round(vol))) : 70;
     return merged;
@@ -185,7 +187,7 @@ document.getElementById("notifClose").addEventListener("click", () => {
 /* ---------- Transisi Portal Logo (05_Storyboard_Transisi_Logo_Nebulora.jpg) ---------- */
 function playLogoPortalOverlay(callback) {
   const overlay = document.getElementById("portalOverlay");
-  if (!state.motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!state.motion) {
     if (callback) callback();
     return;
   }
@@ -358,6 +360,9 @@ function applyPhaseAndClock() {
     toggleAmbientSound(false);
     toggleAmbientSound(true);
   }
+  if (appInitialized && phaseChanged) {
+    phaseTransitionFn(phase);
+  }
   checkAzanSchedule(now);
 }
 
@@ -491,6 +496,7 @@ function updateWeatherUI(timeText) {
 
   const nextMeta = PHASE_META[meta.nextPhase];
   document.getElementById("wpNextPhase").textContent = `${nextMeta.label} mulai ${String(meta.nextHour).padStart(2, "0")}:${String(meta.nextMin || 0).padStart(2, "0")}`;
+  syncWeatherFxClasses();
 }
 
 document.getElementById("wpRefreshBtn").addEventListener("click", () => {
@@ -624,10 +630,13 @@ function renderQuote(index = currentQuoteIndex, animate = false) {
   };
 
   if (animate) {
+    stage.classList.remove("is-entering");
     stage.classList.add("is-switching");
     setTimeout(() => {
       apply();
       stage.classList.remove("is-switching");
+      void stage.offsetWidth;
+      stage.classList.add("is-entering");
     }, 180);
   } else {
     apply();
@@ -1469,7 +1478,46 @@ function syncSettingsUI() {
   if (volSlider) volSlider.value = String(state.volume);
   if (volValue) volValue.textContent = `${state.volume}%`;
   document.body.classList.toggle("reduce-motion", !state.motion);
+  const osHint = document.getElementById("osMotionHint");
+  if (osHint) {
+    osHint.classList.toggle("hidden", !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  syncWeatherFxClasses();
 }
+
+function getEffectiveWeatherFx() {
+  if (todayEvent?.silent) return "clear";
+  if (["rain", "mist", "clear"].includes(state.weatherFx)) return state.weatherFx;
+  return isRaining && state.weather ? "rain" : "auto";
+}
+
+function isRainFxActive() {
+  return getEffectiveWeatherFx() === "rain";
+}
+
+function syncWeatherFxClasses() {
+  const eff = getEffectiveWeatherFx();
+  document.body.classList.toggle("weather-rain", eff === "rain");
+  document.body.classList.toggle("weather-mist", eff === "mist");
+  document.body.classList.toggle("weather-clear", eff === "clear");
+  document.querySelectorAll("[data-weather-fx]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.weatherFx === (state.weatherFx || "auto"));
+  });
+  if (ambientNodes && ambientNodes.filter && audioCtx) {
+    const freq = eff === "rain" ? 920 : activePhase === "siang" ? 540 : activePhase === "fajar" ? 420 : 320;
+    try { ambientNodes.filter.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.25); } catch {}
+  }
+}
+
+document.querySelectorAll("[data-weather-fx]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.weatherFx = ["auto", "rain", "mist", "clear"].includes(btn.dataset.weatherFx) ? btn.dataset.weatherFx : "auto";
+    saveState();
+    syncWeatherFxClasses();
+    const labelMap = { auto: "Otomatis (Live)", rain: "Hujan & Riak Air", mist: "Kabut Lembah", clear: "Cerah Tenang" };
+    showNotif(state.weatherFx === "rain" ? "rain" : state.weatherFx === "mist" ? "fog" : "sparkle", `Efek cuaca: ${labelMap[state.weatherFx]}`, 2400);
+  });
+});
 
 document.querySelectorAll("#phaseSelector .seg-pill").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -1537,7 +1585,7 @@ function toggleAmbientSound(on) {
     source.buffer = buffer; source.loop = true;
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.value = isRaining ? 920 : activePhase === "siang" ? 540 : activePhase === "fajar" ? 420 : 320;
+    filter.frequency.value = isRainFxActive() ? 920 : activePhase === "siang" ? 540 : activePhase === "fajar" ? 420 : 320;
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, ctx.currentTime);
     gain.gain.setTargetAtTime(getAmbientTargetGain(), ctx.currentTime, 0.6);
@@ -1585,6 +1633,7 @@ document.getElementById("importBackupInput").addEventListener("change", (e) => {
       if (!Array.isArray(state.exploredRooms)) state.exploredRooms = [];
       if (!Array.isArray(state.favoriteQuotes)) state.favoriteQuotes = [];
       if (!Array.isArray(state.journal)) state.journal = [];
+      if (!["auto", "rain", "mist", "clear"].includes(state.weatherFx)) state.weatherFx = "auto";
       const vol = Number(state.volume);
       state.volume = Number.isFinite(vol) ? Math.min(100, Math.max(0, Math.round(vol))) : 70;
       syncDailyAndWeeklyState(); syncSettingsUI(); renderProfile(); renderJournal(); applyPhaseAndClock();
@@ -1601,85 +1650,441 @@ document.getElementById("confirmResetBtn").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(WEATHER_CACHE_KEY);
   localStorage.removeItem(PRAYER_CACHE_KEY);
-  state = { ...defaultState, weeklyMinutes: [0, 0, 0, 0, 0, 0, 0], visitedPhases: [], exploredRooms: [], favoriteQuotes: [], journal: [], volume: 70 };
+  state = { ...defaultState, weeklyMinutes: [0, 0, 0, 0, 0, 0, 0], visitedPhases: [], exploredRooms: [], favoriteQuotes: [], journal: [], volume: 70, weatherFx: "auto" };
   syncDailyAndWeeklyState();
   document.getElementById("resetConfirmBar").classList.add("hidden");
   syncSettingsUI(); renderProfile(); renderJournal(); applyPhaseAndClock();
   showNotif("check", "Seluruh data lokal Nebulora telah direset.", 3000);
 });
 
-/* ---------- 15. Partikel Alam, Tanggal Khusus & Hujan ---------- */
+/* ---------- 15. Mesin Pemandangan Hidup (Hujan, Riak Air, Burung, Bintang Jatuh, Daun & Kursor) ---------- */
+let phaseTransitionFn = () => {};
+let appInitialized = false;
+
 function startParticles(mode = "star") {
   const isSilent = Boolean(todayEvent?.silent);
-  currentParticleMode = isSilent ? "star" : mode;
+  const specialMode = isSilent ? "star" : mode;
+  currentParticleMode = specialMode;
+
   const canvas = document.getElementById("particleCanvas");
   const ctx = canvas.getContext("2d");
-  const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+  const isMobile = () => window.matchMedia("(max-width: 640px)").matches;
+  let W = window.innerWidth;
+  let H = window.innerHeight;
+
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width = `${W}px`;
+    canvas.style.height = `${H}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
   resize();
   window.addEventListener("resize", resize);
 
-  const count = isSilent ? 10 : currentParticleMode === "lantern" ? 18 : currentParticleMode === "firefly" ? 26 : 32;
-  const items = Array.from({ length: count }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
-    r: currentParticleMode === "lantern" ? 4.5 + Math.random() * 4.5 : currentParticleMode === "petal" ? 2.8 + Math.random() * 2.8 : currentParticleMode === "firefly" ? 1.4 + Math.random() * 1.5 : 0.7 + Math.random() * 1.1,
-    vy: currentParticleMode === "petal" ? 0.45 + Math.random() * 0.65 : currentParticleMode === "lantern" ? -(0.28 + Math.random() * 0.45) : (Math.random() - 0.5) * (isSilent ? 0.04 : 0.14),
-    vx: currentParticleMode === "petal" ? 0.25 + Math.random() * 0.4 : (Math.random() - 0.5) * (isSilent ? 0.05 : 0.2),
-    a: isSilent ? 0.09 + Math.random() * 0.16 : currentParticleMode === "star" ? 0.18 + Math.random() * 0.4 : 0.28 + Math.random() * 0.55,
+  // Partikel utama (bintang / daun pinus / debu emas / lentera / kelopak / kunang-kunang)
+  const count = isSilent ? 12 : specialMode === "lantern" ? 20 : specialMode === "firefly" ? 28 : 42;
+  const items = Array.from({ length: count }, (_, i) => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: specialMode === "lantern"
+      ? 5 + Math.random() * 4.5
+      : specialMode === "petal"
+        ? 3.2 + Math.random() * 3.0
+        : 0.9 + Math.random() * 1.9,
+    vy: specialMode === "petal"
+      ? 0.48 + Math.random() * 0.62
+      : specialMode === "lantern"
+        ? -(0.32 + Math.random() * 0.42)
+        : 0.14 + Math.random() * 0.28,
+    vx: specialMode === "petal"
+      ? 0.30 + Math.random() * 0.45
+      : (Math.random() - 0.5) * (isSilent ? 0.04 : 0.32),
+    a: isSilent ? 0.12 + Math.random() * 0.16 : 0.36 + Math.random() * 0.52,
     phase: Math.random() * Math.PI * 2,
-    speed: isSilent ? 0.008 + Math.random() * 0.01 : 0.014 + Math.random() * 0.022
+    speed: isSilent ? 0.008 + Math.random() * 0.01 : 0.016 + Math.random() * 0.026,
+    kind: i % 3
   }));
 
-  const drops = Array.from({ length: 58 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
-    len: 12 + Math.random() * 16,
-    vy: 6.5 + Math.random() * 4.5
+  // Kunang-kunang tepi danau (Malam & Senja)
+  const fireflies = Array.from({ length: isSilent ? 0 : 12 }, () => ({
+    x: Math.random() * W,
+    y: H * (0.58 + Math.random() * 0.36),
+    r: 1.5 + Math.random() * 1.8,
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.018 + Math.random() * 0.022,
+    vx: (Math.random() - 0.5) * 0.36,
+    vy: (Math.random() - 0.5) * 0.18
   }));
 
-  function tick() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (!document.hidden && state.motion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // Rintik hujan, cipratan & riak air danau
+  const rainCount = isMobile() ? 64 : 110;
+  const drops = Array.from({ length: rainCount }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    len: 14 + Math.random() * 20,
+    vy: 8.2 + Math.random() * 5.8,
+    targetY: H * (0.70 + Math.random() * 0.27)
+  }));
+  const ripples = [];
+  const splashes = [];
+
+  // Bintang jatuh (Malam) & burung melintas (Fajar/Siang/Senja)
+  const shootingStars = [];
+  const birds = [];
+  const cursorSparks = [];
+  let lastShootAt = performance.now() - 2500;
+  let lastBirdAt = performance.now() - 4000;
+
+  const spawnShootingStar = (bright = false) => {
+    const startX = W * (0.18 + Math.random() * 0.62);
+    const startY = H * (0.04 + Math.random() * 0.24);
+    const speed = 10 + Math.random() * 6;
+    const angle = (22 + Math.random() * 14) * (Math.PI / 180);
+    shootingStars.push({
+      x: startX,
+      y: startY,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      len: bright ? 130 : 88 + Math.random() * 44,
+      life: 1,
+      decay: 0.016 + Math.random() * 0.008
+    });
+  };
+
+  const spawnBirdFlock = (countBirds = 2 + Math.floor(Math.random() * 2)) => {
+    if (birds.length >= 4) return;
+    const add = Math.min(countBirds, 4 - birds.length);
+    const fromLeft = Math.random() > 0.3;
+    const baseY = H * (0.20 + Math.random() * 0.22);
+    const baseSpeed = 0.95 + Math.random() * 0.5;
+    for (let i = 0; i < add; i++) {
+      birds.push({
+        x: fromLeft ? -28 - i * 30 : W + 28 + i * 30,
+        y: baseY + (Math.random() - 0.5) * 28,
+        vx: (fromLeft ? 1 : -1) * (baseSpeed + Math.random() * 0.22),
+        size: 5.0 + Math.random() * 3.0,
+        wingPhase: Math.random() * Math.PI * 2,
+        wingSpeed: 0.11 + Math.random() * 0.04
+      });
+    }
+  };
+
+  phaseTransitionFn = (phase) => {
+    if (!state.motion || isSilent) return;
+    if (phase === "malam") spawnShootingStar(true);
+    else spawnBirdFlock(3);
+  };
+
+  // Jejak debu bintang lembut mengikuti kursor desktop
+  if (window.matchMedia("(pointer: fine)").matches && !isSilent) {
+    let lastSpark = 0;
+    window.addEventListener("pointermove", (e) => {
+      if (!state.motion) return;
+      const nowTs = performance.now();
+      if (nowTs - lastSpark < 38) return;
+      lastSpark = nowTs;
+      if (cursorSparks.length < 28) {
+        cursorSparks.push({
+          x: e.clientX + (Math.random() - 0.5) * 10,
+          y: e.clientY + (Math.random() - 0.5) * 10,
+          vx: (Math.random() - 0.5) * 0.65,
+          vy: -0.35 - Math.random() * 0.5,
+          r: 1.4 + Math.random() * 1.9,
+          life: 1
+        });
+      }
+    }, { passive: true });
+  }
+
+  // Picu sedikit kehidupan awal segera agar laptop tidak terasa beku saat splash berakhir
+  if (!isSilent) {
+    setTimeout(() => {
+      if (!state.motion || isRainFxActive()) return;
+      if (activePhase === "malam") spawnShootingStar(false);
+      else spawnBirdFlock(2);
+    }, 1800);
+  }
+
+  function drawBird(b) {
+    const flap = Math.sin(b.wingPhase) * b.size * 0.58;
+    const isLight = activePhase === "siang";
+    ctx.strokeStyle = isLight ? "rgba(26, 62, 70, 0.36)" : "rgba(255, 245, 232, 0.36)";
+    ctx.lineWidth = 1.15;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(b.x - b.size, b.y - flap);
+    ctx.quadraticCurveTo(b.x - b.size * 0.35, b.y - b.size * 0.3 - flap * 0.3, b.x, b.y);
+    ctx.quadraticCurveTo(b.x + b.size * 0.35, b.y - b.size * 0.3 - flap * 0.3, b.x + b.size, b.y - flap);
+    ctx.stroke();
+  }
+
+  function tick(nowTs = performance.now()) {
+    ctx.clearRect(0, 0, W, H);
+    if (!document.hidden && state.motion) {
+      const raining = isRainFxActive();
+
+      // 1. Partikel utama adaptif per fase / tanggal khusus
       items.forEach((p) => {
         p.phase += p.speed;
-        p.x += p.vx + (currentParticleMode === "firefly" ? Math.sin(p.phase) * 0.28 : 0);
-        p.y += p.vy + (currentParticleMode === "firefly" ? Math.cos(p.phase * 0.9) * 0.22 : 0);
-        if (p.y < -20) p.y = canvas.height + 20;
-        if (p.y > canvas.height + 20) p.y = -20;
-        if (p.x < -20) p.x = canvas.width + 20;
-        if (p.x > canvas.width + 20) p.x = -20;
-        const alpha = p.a * (0.65 + 0.35 * Math.sin(p.phase));
-        ctx.save();
-        if (currentParticleMode === "lantern") {
-          ctx.fillStyle = `rgba(246,185,126,${alpha})`; ctx.shadowColor = "rgba(246,185,126,0.75)"; ctx.shadowBlur = 12;
-          ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 0.78, p.r, 0, 0, Math.PI * 2); ctx.fill();
-        } else if (currentParticleMode === "petal") {
-          ctx.translate(p.x, p.y); ctx.rotate(p.phase); ctx.fillStyle = `rgba(255,212,220,${alpha})`;
-          ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-        } else if (currentParticleMode === "firefly") {
-          ctx.fillStyle = `rgba(170,248,186,${alpha})`; ctx.shadowColor = "rgba(110,231,183,0.85)"; ctx.shadowBlur = 10;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        } else if (currentParticleMode === "sparkle") {
-          ctx.fillStyle = `rgba(255,250,224,${alpha})`; ctx.translate(p.x, p.y);
-          ctx.beginPath(); const s = p.r * 1.45;
-          ctx.moveTo(0, -s); ctx.quadraticCurveTo(0, 0, s, 0); ctx.quadraticCurveTo(0, 0, 0, s);
-          ctx.quadraticCurveTo(0, 0, -s, 0); ctx.quadraticCurveTo(0, 0, 0, -s); ctx.fill();
+        if (specialMode !== "star") {
+          p.x += p.vx;
+          p.y += p.vy;
+        } else if (activePhase === "siang") {
+          // Serbuk cahaya & daun pinus melayang turun lembut di Siang
+          p.x += Math.sin(p.phase * 0.7) * 0.36 + 0.22;
+          p.y += p.vy * 0.9;
+        } else if (activePhase === "fajar" || activePhase === "senja") {
+          p.x += Math.sin(p.phase * 0.6) * 0.22 + 0.12;
+          p.y -= p.vy * 0.55;
         } else {
-          ctx.fillStyle = activePhase === "siang" ? `rgba(44,110,99,${alpha * 0.25})` : `rgba(255,255,255,${alpha})`;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          // Bintang malam bergerak sangat pelan & berkelip
+          p.x += p.vx * 0.15;
+          p.y += p.vy * 0.08;
+        }
+
+        if (p.y < -20) p.y = H + 20;
+        if (p.y > H + 20) p.y = -20;
+        if (p.x < -20) p.x = W + 20;
+        if (p.x > W + 20) p.x = -20;
+
+        const alpha = p.a * (0.55 + 0.45 * Math.sin(p.phase));
+        ctx.save();
+        if (specialMode === "lantern") {
+          ctx.fillStyle = `rgba(246,185,126,${alpha})`;
+          ctx.shadowColor = "rgba(246,185,126,0.8)";
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, p.r * 0.78, p.r, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (specialMode === "petal") {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.phase);
+          ctx.fillStyle = `rgba(255,212,220,${alpha})`;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (specialMode === "firefly") {
+          ctx.fillStyle = `rgba(170,248,186,${alpha})`;
+          ctx.shadowColor = "rgba(110,231,183,0.9)";
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (specialMode === "sparkle") {
+          ctx.fillStyle = `rgba(255,250,224,${alpha})`;
+          ctx.translate(p.x, p.y);
+          ctx.beginPath();
+          const s = p.r * 1.5;
+          ctx.moveTo(0, -s); ctx.quadraticCurveTo(0, 0, s, 0); ctx.quadraticCurveTo(0, 0, 0, s);
+          ctx.quadraticCurveTo(0, 0, -s, 0); ctx.quadraticCurveTo(0, 0, 0, -s);
+          ctx.fill();
+        } else if (activePhase === "siang") {
+          if (p.kind === 0) {
+            // Serbuk cahaya matahari putih hangat
+            ctx.fillStyle = `rgba(255,255,255,${alpha * 0.92})`;
+            ctx.shadowColor = "rgba(255,252,232,0.85)";
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * 1.05, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Daun pinus / kelopak hijau-emas halus melayang
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.phase * 0.8);
+            ctx.fillStyle = p.kind === 1
+              ? `rgba(44,110,99,${alpha * 0.56})`
+              : `rgba(255,244,210,${alpha * 0.82})`;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.r * 2.1, p.r * 0.65, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (activePhase === "fajar") {
+          ctx.fillStyle = p.kind === 0
+            ? `rgba(255,244,214,${alpha * 0.85})`
+            : `rgba(246,185,126,${alpha * 0.72})`;
+          ctx.shadowColor = "rgba(246,185,126,0.55)";
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 0.95, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (activePhase === "senja") {
+          if (p.kind === 0) {
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.phase);
+            ctx.fillStyle = `rgba(253,186,164,${alpha * 0.72})`;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.r * 1.6, p.r * 0.7, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = `rgba(252,211,161,${alpha * 0.85})`;
+            ctx.shadowColor = "rgba(252,211,161,0.6)";
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // Langit malam: bintang tajam berkelip + kilau salib kecil pada bintang terang
+          ctx.fillStyle = `rgba(236,250,255,${alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          if (p.r > 2.0 && p.y < H * 0.62) {
+            ctx.strokeStyle = `rgba(186,248,228,${alpha * 0.7})`;
+            ctx.lineWidth = 0.8;
+            const fl = p.r * 2.8;
+            ctx.beginPath();
+            ctx.moveTo(p.x - fl, p.y); ctx.lineTo(p.x + fl, p.y);
+            ctx.moveTo(p.x, p.y - fl); ctx.lineTo(p.x, p.y + fl);
+            ctx.stroke();
+          }
         }
         ctx.restore();
       });
 
-      if (!isSilent && isRaining && state.weather) {
-        ctx.strokeStyle = activePhase === "siang" ? "rgba(44,110,99,0.28)" : "rgba(210,232,255,0.26)";
-        ctx.lineWidth = 1.1; ctx.beginPath();
+      // 2. Kunang-kunang lembut di tepi danau (Malam & Senja)
+      if (!isSilent && (activePhase === "malam" || activePhase === "senja")) {
+        fireflies.forEach((f) => {
+          f.phase += f.speed;
+          f.x += f.vx + Math.sin(f.phase * 0.8) * 0.25;
+          f.y += f.vy + Math.cos(f.phase * 1.1) * 0.16;
+          if (f.x < -10) f.x = W + 10;
+          if (f.x > W + 10) f.x = -10;
+          if (f.y < H * 0.56) f.y = H * 0.92;
+          if (f.y > H * 0.97) f.y = H * 0.60;
+          const fa = 0.22 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(f.phase), 2);
+          ctx.save();
+          ctx.fillStyle = activePhase === "malam" ? `rgba(140,252,202,${fa})` : `rgba(255,222,164,${fa})`;
+          ctx.shadowColor = activePhase === "malam" ? "rgba(110,231,183,0.9)" : "rgba(246,185,126,0.9)";
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      // 3. Bintang jatuh (Malam)
+      if (!isSilent && activePhase === "malam" && nowTs - lastShootAt > 5600 + Math.random() * 3800) {
+        lastShootAt = nowTs;
+        spawnShootingStar(false);
+      }
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const s = shootingStars[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.life -= s.decay;
+        if (s.life <= 0) { shootingStars.splice(i, 1); continue; }
+        const mag = Math.hypot(s.vx, s.vy) || 1;
+        const tx = s.x - (s.vx / mag) * s.len;
+        const ty = s.y - (s.vy / mag) * s.len;
+        const g = ctx.createLinearGradient(tx, ty, s.x, s.y);
+        g.addColorStop(0, "rgba(110,231,183,0)");
+        g.addColorStop(0.7, `rgba(220,248,255,${s.life * 0.55})`);
+        g.addColorStop(1, `rgba(255,255,255,${s.life * 0.95})`);
+        ctx.save();
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(s.x, s.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. Siluet burung melintas di antara pegunungan (Fajar, Siang, Senja — jarang & tenang)
+      if (!isSilent && !raining && activePhase !== "malam" && birds.length === 0 && nowTs - lastBirdAt > 12000 + Math.random() * 6000) {
+        lastBirdAt = nowTs;
+        spawnBirdFlock(2 + Math.floor(Math.random() * 2));
+      }
+      for (let i = birds.length - 1; i >= 0; i--) {
+        const b = birds[i];
+        b.x += b.vx;
+        b.y += Math.sin(b.wingPhase * 0.45) * 0.14;
+        b.wingPhase += b.wingSpeed;
+        if (b.x < -120 || b.x > W + 120) { birds.splice(i, 1); continue; }
+        drawBird(b);
+      }
+
+      // 5. Hujan menetes, cipratan & riak air konsentris (Live hujan atau mode Efek Cuaca: Hujan)
+      if (!isSilent && raining) {
+        const isLight = activePhase === "siang";
+        ctx.save();
+        ctx.strokeStyle = isLight ? "rgba(44, 108, 122, 0.30)" : "rgba(214, 238, 255, 0.42)";
+        ctx.lineWidth = 1.05;
+        ctx.lineCap = "round";
+        ctx.beginPath();
         drops.forEach((d) => {
-          d.y += d.vy; d.x -= 0.7;
-          if (d.y > canvas.height + 20) { d.y = -20; d.x = Math.random() * canvas.width; }
-          ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 1.5, d.y + d.len);
+          const slant = d.len * 0.22;
+          d.y += d.vy;
+          d.x -= d.vy * 0.22;
+          if (d.y >= d.targetY || d.y > H + 10) {
+            if (ripples.length < 24) {
+              ripples.push({ x: d.x, y: Math.min(H - 6, d.targetY), rx: 2, maxRx: 14 + Math.random() * 14, life: 0.72 });
+            }
+            if (splashes.length < 32) {
+              splashes.push({ x: d.x, y: Math.min(H - 6, d.targetY), vx: (Math.random() - 0.5) * 1.4, vy: -(1.0 + Math.random() * 1.2), life: 0.65 });
+            }
+            d.y = -24 - Math.random() * 40;
+            d.x = Math.random() * (W + 160);
+            d.targetY = H * (0.70 + Math.random() * 0.27);
+          }
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - slant, d.y + d.len);
         });
         ctx.stroke();
+
+        // Riak air konsentris di permukaan danau
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.rx += 0.42;
+          rp.life -= 0.018;
+          if (rp.life <= 0 || rp.rx >= rp.maxRx) { ripples.splice(i, 1); continue; }
+          ctx.strokeStyle = isLight ? `rgba(255, 255, 255, ${rp.life * 0.72})` : `rgba(186, 240, 255, ${rp.life * 0.58})`;
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.ellipse(rp.x, rp.y, rp.rx, rp.rx * 0.28, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Cipratan air halus
+        for (let i = splashes.length - 1; i >= 0; i--) {
+          const sp = splashes[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vy += 0.14;
+          sp.life -= 0.045;
+          if (sp.life <= 0) { splashes.splice(i, 1); continue; }
+          ctx.fillStyle = isLight ? `rgba(255, 255, 255, ${sp.life * 0.72})` : `rgba(218, 244, 255, ${sp.life * 0.72})`;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 6. Jejak debu bintang mengikuti kursor (desktop)
+      for (let i = cursorSparks.length - 1; i >= 0; i--) {
+        const cs = cursorSparks[i];
+        cs.x += cs.vx;
+        cs.y += cs.vy;
+        cs.life -= 0.028;
+        if (cs.life <= 0) { cursorSparks.splice(i, 1); continue; }
+        ctx.save();
+        ctx.fillStyle = activePhase === "siang"
+          ? `rgba(44, 110, 99, ${cs.life * 0.52})`
+          : activePhase === "malam"
+            ? `rgba(110, 231, 183, ${cs.life * 0.78})`
+            : `rgba(253, 214, 164, ${cs.life * 0.78})`;
+        ctx.beginPath();
+        ctx.arc(cs.x, cs.y, cs.r * cs.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
     }
     requestAnimationFrame(tick);
@@ -1687,23 +2092,22 @@ function startParticles(mode = "star") {
   tick();
 }
 
-/* ---------- 16. Splash Screen & Paralaks Halus Desktop ---------- */
+/* ---------- 16. Splash Screen, Paralaks Latar & Cahaya Kursor Desktop ---------- */
 function initSplashScreen() {
   const splash = document.getElementById("splashScreen");
   if (!splash) return;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finish = () => {
     if (splash.classList.contains("is-done")) return;
     splash.classList.add("is-done");
     setTimeout(() => { splash.style.display = "none"; }, 660);
   };
-  if (!state.motion || reduced || todayEvent?.silent) {
+  if (!state.motion || todayEvent?.silent) {
     splash.classList.add("is-done");
     splash.style.display = "none";
     return;
   }
   splash.addEventListener("click", finish, { once: true });
-  setTimeout(finish, 1450);
+  setTimeout(finish, 1500);
 }
 
 function initParallax() {
@@ -1713,12 +2117,11 @@ function initParallax() {
   let rafId = 0;
   let nextX = 0;
   let nextY = 0;
-  const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const apply = () => {
     rafId = 0;
-    const x = !state.motion || reducedQuery.matches || todayEvent?.silent ? 0 : nextX;
-    const y = !state.motion || reducedQuery.matches || todayEvent?.silent ? 0 : nextY;
+    const x = !state.motion || todayEvent?.silent ? 0 : nextX;
+    const y = !state.motion || todayEvent?.silent ? 0 : nextY;
     layers.forEach((layer) => {
       layer.style.setProperty("--px", `${x.toFixed(2)}px`);
       layer.style.setProperty("--py", `${y.toFixed(2)}px`);
@@ -1732,6 +2135,33 @@ function initParallax() {
     nextY = Math.max(-10, Math.min(10, -ny * 20));
     if (!rafId) rafId = requestAnimationFrame(apply);
   }, { passive: true });
+}
+
+function initCursorGlow() {
+  const glow = document.getElementById("cursorGlow");
+  if (!glow || !window.matchMedia("(pointer: fine)").matches) return;
+  let tx = -500, ty = -500, cx = -500, cy = -500, active = false;
+  window.addEventListener("pointermove", (e) => {
+    tx = e.clientX - 120;
+    ty = e.clientY - 120;
+    if (!active && state.motion && !todayEvent?.silent) {
+      active = true;
+      glow.classList.add("is-visible");
+    }
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => {
+    active = false;
+    glow.classList.remove("is-visible");
+  });
+  const step = () => {
+    if (state.motion && !todayEvent?.silent) {
+      cx += (tx - cx) * 0.14;
+      cy += (ty - cy) * 0.14;
+      glow.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+    }
+    requestAnimationFrame(step);
+  };
+  step();
 }
 
 /* ---------- Inisialisasi ---------- */
@@ -1755,9 +2185,11 @@ updateTimerUI();
 syncSettingsUI();
 initSplashScreen();
 initParallax();
+initCursorGlow();
 startParticles(todayEvent ? todayEvent.effect : "star");
 fetchWeather(false);
 fetchPrayerTimes(false);
+appInitialized = true;
 
 if (todayEvent) {
   showNotif(todayEvent.icon, todayEvent.message, 8500);
