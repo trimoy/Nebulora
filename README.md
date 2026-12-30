@@ -49,12 +49,14 @@ Nebulora/
 ├── events.js                   # Kalender 19 tanggal khusus & helper jadwal terdekat
 ├── quotes.js                   # Batch 1: 100 kutipan terverifikasi (q001–q100)
 ├── typography.js               # Pemetaan lengkap styleId 1–105 ke font & ornamen
+├── icons.js                    # Ikon vektor line-art SVG seragam (tanpa emoji)
 ├── manifest.webmanifest        # Metadata PWA siap pasang
 ├── .nojekyll                   # Konfigurasi sajian statis GitHub Pages
 ├── .gitignore                  # Pengabaian file sementara & sistem
 ├── assets/
 │   ├── bg/                     # 8 gambar latar (fajar/siang/senja/malam × desktop/mobile)
-│   ├── logo/                   # logo-nebulora-horizontal.jpg & logo-nebulora-icon.png
+│   ├── logo/                   # logo-nebulora-mark.png, logo-nebulora-horizontal.jpg & logo-nebulora-icon.png
+│   ├── badges/                 # 50 lencana segienam asli (badge-01.png s.d. badge-50.png)
 │   └── audio/                  # azan.mp3
 └── docs/
     ├── WIREFRAME_PORTAL_FINAL.md      # Peta tata letak resmi desktop & mobile
@@ -62,6 +64,15 @@ Nebulora/
     ├── KATALOG_105_GAYA_TIPOGRAFI.md  # Katalog lengkap 105 gaya tipografi kutipan
     └── QUOTES_BATCH_1_MATRIX.md       # Matriks distribusi & sumber 100 kutipan Batch 1
 ```
+
+---
+
+## Referensi Teknik CSS & Ikon (GitHub)
+
+- [`lucide-icons/lucide`](https://github.com/lucide-icons/lucide) — acuan proporsi ikon vektor garis tipis (*stroke* 1.7–1.75).
+- [`kevinbism/liquid-glass-effect`](https://github.com/kevinbism/liquid-glass-effect) — teknik *multi-layer glassmorphism* dengan `inset` highlight & `backdrop-filter`.
+- [`Universal-Coding-Experiments/pulse-ring-2.0`](https://github.com/Universal-Coding-Experiments/pulse-ring-2.0) & [`mihaiapostol14/pulse-icon-effect`](https://github.com/mihaiapostol14/pulse-icon-effect) — inspirasi gelombang *pulse/ripple* berlapis pada tombol portal dan ikon orb.
+- [`barawalojas/Aurora-Animation`](https://github.com/barawalojas/Aurora-Animation) — teknik atmosfer aurora & cahaya halus berbasis GPU CSS.
 
 ---
 

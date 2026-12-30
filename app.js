@@ -1,15 +1,16 @@
 import quotes, { QUOTE_CATEGORIES } from "./quotes.js";
 import { getTodaySpecialEvent, getUpcomingSpecialEvents } from "./events.js";
 import { getTypographyStyle, getStyleClasses } from "./typography.js";
+import { createIcon, setIcon, getPhaseIconName, getPortalIconName } from "./icons.js";
 
 /* =========================================================
-   NEBULORA — RUANG UTAMA (LOGIKA UTAMA)
+   NEBULORA — RUANG UTAMA (FIDELITAS PENUH ASET DRIVE)
    ========================================================= */
 
 const STORAGE_KEY = "nebulora_state_v1";
 const WEATHER_CACHE_KEY = "nebulora_weather_cache_v1";
 const PRAYER_CACHE_KEY = "nebulora_prayer_cache_v1";
-const RING_CIRCUMFERENCE = 2 * Math.PI * 78; // ~490.09
+const RING_CIRCUMFERENCE = 2 * Math.PI * 78;
 
 const CITIES = [
   { id: "jakarta", name: "Jakarta", country: "ID", lat: -6.2088, lon: 106.8456, tz: "Asia/Jakarta" },
@@ -24,54 +25,10 @@ const CITIES = [
 ];
 
 const PHASE_META = {
-  fajar: {
-    label: "Fajar",
-    greeting: "Selamat fajar",
-    symbol: "🌅",
-    weatherIcon: "🌤️",
-    temp: 24,
-    themeColor: "#3D2F4C",
-    range: "04:00 – 07:00",
-    nextPhase: "siang",
-    nextHour: 7,
-    caption: "Kabut ungu-emas pegunungan"
-  },
-  siang: {
-    label: "Siang",
-    greeting: "Selamat siang",
-    symbol: "☀️",
-    weatherIcon: "☀️",
-    temp: 29,
-    themeColor: "#DCEEEB",
-    range: "07:00 – 16:00",
-    nextPhase: "senja",
-    nextHour: 16,
-    caption: "Langit biru jernih & danau tenang"
-  },
-  senja: {
-    label: "Senja",
-    greeting: "Selamat senja",
-    symbol: "🌇",
-    weatherIcon: "🌤️",
-    temp: 26,
-    themeColor: "#462E44",
-    range: "16:00 – 19:00",
-    nextPhase: "malam",
-    nextHour: 19,
-    caption: "Cahaya nila-koral di balik bukit"
-  },
-  malam: {
-    label: "Malam",
-    greeting: "Selamat malam",
-    symbol: "🌙",
-    weatherIcon: "🌙",
-    temp: 24,
-    themeColor: "#0B1026",
-    range: "19:00 – 04:00",
-    nextPhase: "fajar",
-    nextHour: 4,
-    caption: "Bima Sakti & aurora lembut"
-  }
+  fajar: { label: "Fajar", greeting: "Selamat fajar", symbolIcon: "sunrise", weatherIcon: "partlyCloudy", temp: 24, themeColor: "#6C567C", range: "04:00 – 07:00", nextPhase: "siang", nextHour: 7 },
+  siang: { label: "Siang", greeting: "Selamat siang", symbolIcon: "sun", weatherIcon: "sun", temp: 28, themeColor: "#DCEEEB", range: "07:00 – 16:00", nextPhase: "senja", nextHour: 16 },
+  senja: { label: "Senja", greeting: "Selamat senja", symbolIcon: "sunset", weatherIcon: "sunset", temp: 26, themeColor: "#6C4256", range: "16:00 – 19:00", nextPhase: "malam", nextHour: 19 },
+  malam: { label: "Malam", greeting: "Selamat malam", symbolIcon: "moonStars", weatherIcon: "moonStars", temp: 23, themeColor: "#0B1026", range: "19:00 – 04:00", nextPhase: "fajar", nextHour: 4 }
 };
 
 const defaultState = {
@@ -88,7 +45,7 @@ const defaultState = {
   lastVisit: "",
   lastSessionDate: "",
   weekKey: "",
-  weeklyMinutes: [0, 0, 0, 0, 0, 0, 0], // Sen..Min
+  weeklyMinutes: [0, 0, 0, 0, 0, 0, 0],
   sessionsToday: 0,
   totalSessions: 0,
   totalMinutes: 0,
@@ -100,14 +57,11 @@ const defaultState = {
 
 /* ---------- Utilitas Tanggal & State ---------- */
 function localDateKey(date = new Date()) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 function getMondayDayIndex(date = new Date()) {
-  return (date.getDay() + 6) % 7; // Sen=0 .. Min=6
+  return (date.getDay() + 6) % 7;
 }
 
 function getWeekKey(date = new Date()) {
@@ -120,9 +74,7 @@ function loadState() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     const merged = { ...defaultState, ...(raw && typeof raw === "object" ? raw : {}) };
-    if (!Array.isArray(merged.weeklyMinutes) || merged.weeklyMinutes.length !== 7) {
-      merged.weeklyMinutes = [0, 0, 0, 0, 0, 0, 0];
-    }
+    if (!Array.isArray(merged.weeklyMinutes) || merged.weeklyMinutes.length !== 7) merged.weeklyMinutes = [0, 0, 0, 0, 0, 0, 0];
     if (!Array.isArray(merged.visitedPhases)) merged.visitedPhases = [];
     if (!Array.isArray(merged.favoriteQuotes)) merged.favoriteQuotes = [];
     if (!Array.isArray(merged.journal)) merged.journal = [];
@@ -136,7 +88,7 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    showNotif("⚠️", "Penyimpanan lokal hampir penuh. Coba ganti avatar lebih kecil.");
+    showNotif("alert", "Penyimpanan lokal hampir penuh. Coba ganti avatar lebih kecil.");
   }
 }
 
@@ -154,17 +106,14 @@ function syncDailyAndWeeklyState() {
     }
     state.lastVisit = today;
   }
-
   if (state.lastSessionDate !== today) {
     state.sessionsToday = 0;
     state.lastSessionDate = today;
   }
-
   if (state.weekKey !== currentWeek) {
     state.weekKey = currentWeek;
     state.weeklyMinutes = [0, 0, 0, 0, 0, 0, 0];
   }
-
   saveState();
 }
 
@@ -197,10 +146,25 @@ function el(tag, attrs = {}, children = []) {
   return node;
 }
 
+/* ---------- Inisialisasi Ikon Vektor Statis ---------- */
+function initStaticIcons() {
+  setIcon(document.getElementById("quoteShuffleBtn"), "shuffle", 13);
+  setIcon(document.getElementById("quoteCopyBtn"), "copy", 13);
+  setIcon(document.getElementById("wpRefreshBtn"), "refresh", 15);
+  setIcon(document.getElementById("editNameBtn"), "edit", 14);
+  setIcon(document.getElementById("timerReset"), "refresh", 16);
+  setIcon(document.getElementById("timerMute"), timerMuted ? "bellOff" : "bell", 16);
+  document.getElementById("avatarUploadIcon").append(createIcon("camera", 13));
+
+  document.querySelectorAll(".mood-btn").forEach((btn) => {
+    setIcon(btn, btn.dataset.icon || "moodCalm", 19);
+  });
+}
+
 /* ---------- Notifikasi Mengambang ---------- */
-function showNotif(icon, text, duration = 5500) {
+function showNotif(iconName, text, duration = 5500) {
   const box = document.getElementById("floatingNotif");
-  document.getElementById("notifIcon").textContent = icon;
+  setIcon(document.getElementById("notifIcon"), iconName || "info", 17);
   document.getElementById("notifText").textContent = text;
   box.classList.add("is-visible");
   clearTimeout(notifTimeout);
@@ -212,13 +176,37 @@ document.getElementById("notifClose").addEventListener("click", () => {
   document.getElementById("floatingNotif").classList.remove("is-visible");
 });
 
-/* ---------- Animasi Top-Layer <dialog> (Modern Web Guidance) ---------- */
+/* ---------- Transisi Portal Logo (05_Storyboard_Transisi_Logo_Nebulora.jpg) ---------- */
+function playLogoPortalOverlay(callback) {
+  const overlay = document.getElementById("portalOverlay");
+  if (!state.motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (callback) callback();
+    return;
+  }
+  overlay.classList.remove("is-active");
+  void overlay.offsetWidth;
+  overlay.classList.add("is-active");
+  setTimeout(() => {
+    if (callback) callback();
+  }, 460);
+  setTimeout(() => {
+    overlay.classList.remove("is-active");
+  }, 880);
+}
+
+document.getElementById("brandHome").addEventListener("click", (e) => {
+  e.preventDefault();
+  playLogoPortalOverlay(() => {
+    closeAllDialogs();
+    renderQuote(Math.floor(Date.now() / 86400000) % quotes.length, true);
+  });
+});
+
+/* ---------- Animasi Top-Layer <dialog> ---------- */
 let supportsDisplayTransition;
 function canTransitionDisplay() {
   if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
-  if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
-    return false;
-  }
+  if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) return false;
   const probe = document.createElement("div");
   probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
   document.body.appendChild(probe);
@@ -282,22 +270,23 @@ document.querySelectorAll("dialog.glass-dialog").forEach((dialog) => {
       return;
     }
     const rect = dialog.getBoundingClientRect();
-    const inside =
-      e.clientX >= rect.left &&
-      e.clientX <= rect.right &&
-      e.clientY >= rect.top &&
-      e.clientY <= rect.bottom;
-    if (e.target === dialog && !inside) {
-      closeTopLayer(dialog);
-    }
+    const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+    if (e.target === dialog && !inside) closeTopLayer(dialog);
   });
 });
 
+/* Top-right orb click ripple (03_Storyboard_Transisi_Panel_Profil_Nebulora.jpg) */
 document.querySelectorAll("[data-panel]").forEach((btn) => {
-  btn.addEventListener("click", () => openPanel(btn.dataset.panel));
+  btn.addEventListener("click", () => {
+    btn.classList.remove("is-rippling");
+    void btn.offsetWidth;
+    btn.classList.add("is-rippling");
+    setTimeout(() => btn.classList.remove("is-rippling"), 620);
+    openPanel(btn.dataset.panel);
+  });
 });
 
-/* ---------- 1. Tema 4 Waktu & Dual-Layer Background ---------- */
+/* ---------- 1. Tema 4 Waktu & Background Crossfade ---------- */
 let bgActiveSlot = "A";
 let currentBgUrl = "";
 
@@ -325,7 +314,6 @@ function setBackgroundCrossfade(url) {
   const layerB = document.getElementById("bgLayerB");
   const incoming = bgActiveSlot === "A" ? layerB : layerA;
   const outgoing = bgActiveSlot === "A" ? layerA : layerB;
-
   incoming.style.backgroundImage = `url('${url}')`;
   incoming.classList.add("is-active");
   outgoing.classList.remove("is-active");
@@ -351,13 +339,14 @@ function applyPhaseAndClock() {
   const device = window.matchMedia("(max-width: 640px)").matches ? "mobile" : "desktop";
   setBackgroundCrossfade(`./assets/bg/bg-${phase}-${device}.jpg`);
 
-  document.getElementById("phaseSymbol").textContent = meta.symbol;
+  setIcon(document.getElementById("phaseSymbol"), meta.symbolIcon, 24);
   const dateText = now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const timeText = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
   document.getElementById("greetingLine").textContent = `${meta.greeting}, ${state.name} · ${dateText}`;
   document.getElementById("journalDateLabel").textContent = dateText;
 
   updateWeatherUI(timeText);
+  renderPortalCarousel();
   if (phaseChanged && state.ambient) {
     toggleAmbientSound(false);
     toggleAmbientSound(true);
@@ -367,13 +356,13 @@ function applyPhaseAndClock() {
 
 /* ---------- 2. Cuaca Live (Open-Meteo + Fallback) ---------- */
 function wmoToInfo(code, phase) {
-  if (code === 0) return { label: "Cerah", icon: phase === "malam" ? "🌙" : "☀️", rain: false };
-  if ([1, 2].includes(code)) return { label: "Cerah Berawan", icon: phase === "malam" ? "🌙" : "⛅", rain: false };
-  if (code === 3) return { label: "Berawan", icon: "☁️", rain: false };
-  if ([45, 48].includes(code)) return { label: "Berkabut", icon: "🌫️", rain: false };
-  if ([51, 53, 55, 56, 57, 61, 63, 65, 80, 81, 82].includes(code)) return { label: "Hujan", icon: "🌧️", rain: true };
-  if ([95, 96, 99].includes(code)) return { label: "Badai Petir", icon: "⛈️", rain: true };
-  return { label: "Berawan", icon: "🌤️", rain: false };
+  if (code === 0) return { label: "Cerah", icon: phase === "malam" ? "moonStars" : phase === "senja" ? "sunset" : "sun", rain: false };
+  if ([1, 2].includes(code)) return { label: "Cerah Berawan", icon: phase === "malam" ? "moonStars" : "partlyCloudy", rain: false };
+  if (code === 3) return { label: "Berawan", icon: "cloud", rain: false };
+  if ([45, 48].includes(code)) return { label: "Berkabut", icon: "fog", rain: false };
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 80, 81, 82].includes(code)) return { label: "Hujan", icon: "rain", rain: true };
+  if ([95, 96, 99].includes(code)) return { label: "Badai Petir", icon: "storm", rain: true };
+  return { label: "Berawan", icon: getPhaseIconName(phase), rain: false };
 }
 
 function getSelectedCity() {
@@ -413,7 +402,6 @@ async function fetchWeather(force = false) {
     updateWeatherUI();
     return;
   }
-
   const city = getSelectedCity();
   if (!force) {
     try {
@@ -464,23 +452,29 @@ async function fetchWeather(force = false) {
 function updateWeatherUI(timeText) {
   const now = new Date();
   const clock = timeText || now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  const isMobile = window.matchMedia("(max-width: 640px)").matches;
   const meta = PHASE_META[activePhase] || PHASE_META.malam;
   const city = getSelectedCity();
 
   if (state.weather && activeWeather) {
     const info = wmoToInfo(activeWeather.code, activePhase);
-    document.getElementById("weatherIcon").textContent = info.icon;
-    document.getElementById("weatherSummary").textContent = `${info.label} · ${activeWeather.temp}°C · ${meta.label} · ${clock}`;
+    setIcon(document.getElementById("weatherIcon"), info.icon, 18);
+    // Format desktop & HP sesuai 01_Pill_Cuaca_Jam_Laptop_HP_4_Waktu_Nebulora.jpg
+    document.getElementById("weatherSummary").textContent = isMobile
+      ? `${activeWeather.temp}°C · ${clock} · ${meta.label}`
+      : `${info.label} · ${activeWeather.temp}°C · ${meta.label} · ${clock}`;
     document.getElementById("wpCity").textContent = activeWeather.city;
     document.getElementById("wpCond").textContent = `${info.label} · Terasa ${activeWeather.feelsLike}°C`;
     document.getElementById("wpTempRange").textContent = `${activeWeather.min}° – ${activeWeather.max}°C`;
     document.getElementById("wpHumidity").textContent = `${activeWeather.humidity}%`;
     document.getElementById("wpWind").textContent = `${activeWeather.wind} km/j`;
   } else {
-    document.getElementById("weatherIcon").textContent = meta.weatherIcon;
-    document.getElementById("weatherSummary").textContent = state.weather
-      ? `Cerah · ${meta.temp}°C · ${meta.label} · ${clock}`
-      : `${meta.label} · ${clock}`;
+    setIcon(document.getElementById("weatherIcon"), meta.weatherIcon, 18);
+    document.getElementById("weatherSummary").textContent = !state.weather
+      ? `${meta.label} · ${clock}`
+      : isMobile
+        ? `${meta.temp}°C · ${clock} · ${meta.label}`
+        : `Cerah · ${meta.temp}°C · ${meta.label} · ${clock}`;
     document.getElementById("wpCity").textContent = `${city.name === "Lokasi Otomatis (GPS)" ? "Jakarta" : city.name}, ID`;
     document.getElementById("wpCond").textContent = state.weather ? `Mode offline · Estimasi fase ${meta.label}` : "Cuaca dinonaktifkan di Pengaturan";
     document.getElementById("wpTempRange").textContent = `${meta.temp - 2}° – ${meta.temp + 4}°C`;
@@ -494,7 +488,7 @@ function updateWeatherUI(timeText) {
 
 document.getElementById("wpRefreshBtn").addEventListener("click", () => {
   fetchWeather(true);
-  showNotif("🌤️", "Memperbarui informasi cuaca...");
+  showNotif("refresh", "Memperbarui informasi cuaca...");
 });
 
 document.getElementById("wpOpenObsBtn").addEventListener("click", () => {
@@ -503,7 +497,7 @@ document.getElementById("wpOpenObsBtn").addEventListener("click", () => {
   openPanel("panelObservatorium");
 });
 
-/* ---------- 3. Jadwal Salat & Pengingat Azan ---------- */
+/* ---------- 3. Jadwal Salat & Azan ---------- */
 function getFallbackPrayerTimes() {
   return { Fajr: "04:35", Dhuhr: "11:55", Asr: "15:18", Maghrib: "17:58", Isha: "19:12" };
 }
@@ -520,7 +514,6 @@ async function fetchPrayerTimes(force = false) {
       }
     } catch {}
   }
-
   try {
     const coords = await resolveCoordinates(city);
     const url = `https://api.aladhan.com/v1/timings?latitude=${coords.lat}&longitude=${coords.lon}&method=20`;
@@ -555,7 +548,6 @@ function checkAzanSchedule(now = new Date()) {
   const times = prayerTimesToday || getFallbackPrayerTimes();
   const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   const today = localDateKey(now);
-
   for (const [key, label] of PRAYER_LABELS) {
     if (times[key] === hhmm) {
       const eventKey = `${today}-${key}`;
@@ -571,10 +563,10 @@ function checkAzanSchedule(now = new Date()) {
 
 function triggerAzan(message = "Tes Suara Azan · Nebulora") {
   const audio = document.getElementById("azanAudio");
-  showNotif("🕌", message, 9000);
+  showNotif("mosque", message, 9000);
   audio.currentTime = 0;
   audio.play().catch(() => {
-    showNotif("ℹ️", "Klik layar sekali untuk mengizinkan pemutaran ./assets/audio/azan.mp3");
+    showNotif("info", "Klik layar sekali untuk mengizinkan pemutaran ./assets/audio/azan.mp3");
   });
 }
 
@@ -605,23 +597,19 @@ function renderQuote(index = currentQuoteIndex, animate = false) {
 
   const apply = () => {
     stage.className = `quote-stage ${getStyleClasses(q.styleId)}`;
-
     const orn = document.getElementById("quoteOrnament");
     if (style.ornament === "orn-star") orn.textContent = "✦";
     else if (style.ornament === "orn-dots") orn.textContent = "·  ·  ·";
     else if (style.ornament === "orn-enso") orn.textContent = "○";
     else orn.textContent = "";
 
-    const quoteEl = document.getElementById("quoteText");
-    quoteEl.replaceChildren(buildQuoteFragment(q.text, q.accentKeyword));
-
-    const authorEl = document.getElementById("quoteAuthor");
-    authorEl.textContent =
+    document.getElementById("quoteText").replaceChildren(buildQuoteFragment(q.text, q.accentKeyword));
+    document.getElementById("quoteAuthor").textContent =
       style.ornament === "orn-brackets" ? `[[ ${q.author} ]]` : `— ${q.author} —`;
 
     const isFav = state.favoriteQuotes.includes(q.id);
     const favBtn = document.getElementById("quoteFavBtn");
-    favBtn.textContent = isFav ? "♥" : "♡";
+    setIcon(favBtn, isFav ? "heartFill" : "heart", 13);
     favBtn.classList.toggle("is-fav", isFav);
     favBtn.setAttribute("aria-label", isFav ? "Hapus dari favorit" : "Simpan ke favorit");
 
@@ -643,9 +631,7 @@ document.getElementById("quotePrevBtn").addEventListener("click", () => renderQu
 document.getElementById("quoteNextBtn").addEventListener("click", () => renderQuote(currentQuoteIndex + 1, true));
 document.getElementById("quoteShuffleBtn").addEventListener("click", () => {
   let next = currentQuoteIndex;
-  while (quotes.length > 1 && next === currentQuoteIndex) {
-    next = Math.floor(Math.random() * quotes.length);
-  }
+  while (quotes.length > 1 && next === currentQuoteIndex) next = Math.floor(Math.random() * quotes.length);
   renderQuote(next, true);
 });
 document.getElementById("quoteFavBtn").addEventListener("click", () => {
@@ -653,22 +639,21 @@ document.getElementById("quoteFavBtn").addEventListener("click", () => {
   const idx = state.favoriteQuotes.indexOf(q.id);
   if (idx >= 0) {
     state.favoriteQuotes.splice(idx, 1);
-    showNotif("♡", "Kutipan dihapus dari favorit.", 2400);
+    showNotif("heart", "Kutipan dihapus dari favorit.", 2400);
   } else {
     state.favoriteQuotes.push(q.id);
-    showNotif("♥", "Kutipan disimpan ke favorit.", 2400);
+    showNotif("heartFill", "Kutipan disimpan ke favorit.", 2400);
   }
   saveState();
   renderQuote(currentQuoteIndex, false);
 });
 document.getElementById("quoteCopyBtn").addEventListener("click", async () => {
   const q = quotes[currentQuoteIndex];
-  const text = `“${q.text}” — ${q.author}`;
   try {
-    await navigator.clipboard.writeText(text);
-    showNotif("⧉", "Kutipan disalin ke papan klip.", 2400);
+    await navigator.clipboard.writeText(`“${q.text}” — ${q.author}`);
+    showNotif("copy", "Kutipan disalin ke papan klip.", 2400);
   } catch {
-    showNotif("ℹ️", "Gagal menyalin otomatis. Pilih teks secara manual.");
+    showNotif("info", "Gagal menyalin otomatis. Pilih teks secara manual.");
   }
 });
 
@@ -676,13 +661,11 @@ document.getElementById("quoteCopyBtn").addEventListener("click", async () => {
 function renderLibraryFilters() {
   const bar = document.getElementById("libraryFilterBar");
   bar.replaceChildren();
-  const categories = [...QUOTE_CATEGORIES, "Favorit"];
-  categories.forEach((cat) => {
-    const label = cat === "Favorit" ? `♥ Favorit (${state.favoriteQuotes.length})` : cat;
+  [...QUOTE_CATEGORIES, "Favorit"].forEach((cat) => {
     const btn = el("button", {
       type: "button",
       class: `seg-pill ${libraryCategory === cat ? "is-active" : ""}`,
-      text: label
+      text: cat === "Favorit" ? `Favorit (${state.favoriteQuotes.length})` : cat
     });
     btn.addEventListener("click", () => {
       libraryCategory = cat;
@@ -712,7 +695,6 @@ function renderLibrary() {
   });
 
   document.getElementById("libraryCountLabel").textContent = `${filtered.length} dari ${quotes.length} kutipan · Batch 1`;
-
   if (!filtered.length) {
     list.append(el("p", { class: "muted-small text-center", text: "Tidak ada kutipan yang cocok." }));
     return;
@@ -726,9 +708,11 @@ function renderLibrary() {
       const idx = quotes.findIndex((item) => item.id === q.id);
       renderQuote(idx, true);
       closeTopLayer(document.getElementById("panelPerpustakaan"));
-      showNotif("✦", `Menampilkan kutipan ${q.author}`, 2600);
+      showNotif("sparkle", `Menampilkan kutipan ${q.author}`, 2600);
     });
-    const favBtn = el("button", { type: "button", class: "outline-btn mini", text: isFav ? "♥" : "♡", ariaLabel: isFav ? "Hapus favorit" : "Tambah favorit" });
+    const favBtn = el("button", { type: "button", class: "outline-btn mini", ariaLabel: isFav ? "Hapus favorit" : "Tambah favorit" }, [
+      createIcon(isFav ? "heartFill" : "heart", 13)
+    ]);
     favBtn.addEventListener("click", () => {
       const pos = state.favoriteQuotes.indexOf(q.id);
       if (pos >= 0) state.favoriteQuotes.splice(pos, 1);
@@ -738,43 +722,39 @@ function renderLibrary() {
       renderQuote(currentQuoteIndex, false);
     });
 
-    const card = el("article", { class: "lib-card" }, [
-      el("p", { class: "lib-card-text", text: `“${q.text}”` }),
-      el("div", { class: "lib-card-meta" }, [
-        el("span", { text: `${q.author} · ${q.category} · #${style.id} ${style.name}` }),
-        el("div", { class: "lib-card-actions" }, [favBtn, showBtn])
+    list.append(
+      el("article", { class: "lib-card" }, [
+        el("p", { class: "lib-card-text", text: `“${q.text}”` }),
+        el("div", { class: "lib-card-meta" }, [
+          el("span", { text: `${q.author} · ${q.category} · #${style.id} ${style.name}` }),
+          el("div", { class: "lib-card-actions" }, [favBtn, showBtn])
+        ])
       ])
-    ]);
-    list.append(card);
+    );
   });
 }
-
 document.getElementById("librarySearch").addEventListener("input", renderLibrary);
 
-/* ---------- 6. Portal Carousel (5 Ruang, Swipe + Keyboard) ---------- */
+/* ---------- 6. Portal Carousel (Double-Rim + 3-Wave Ripple) ---------- */
 const portals = [
-  { icon: "✦", title: "RUANG BELAJAR", sub: "Klik untuk masuk", action: () => openPanel("panelAtlas", "belajar") },
-  { icon: "📖", title: "PERPUSTAKAAN", sub: "100 kutipan terkurasi", action: () => openPanel("panelPerpustakaan") },
-  { icon: "🏞️", title: "GALERI ALAM", sub: "Lanskap 4 fase waktu", action: () => openPanel("panelGaleri") },
-  { icon: "🔭", title: "OBSERVATORIUM", sub: "Jadwal salat & kalender", action: () => openPanel("panelObservatorium") },
-  { icon: "📓", title: "RUANG REFLEKSI", sub: "Jurnal & ketenangan", action: () => openPanel("panelJurnal") }
+  { title: "RUANG BELAJAR", sub: "Klik untuk masuk", action: () => openPanel("panelAtlas", "belajar") },
+  { title: "PERPUSTAKAAN", sub: "100 kutipan terkurasi", action: () => openPanel("panelPerpustakaan") },
+  { title: "GALERI ALAM", sub: "Lanskap 4 fase waktu", action: () => openPanel("panelGaleri") },
+  { title: "OBSERVATORIUM", sub: "Jadwal salat & kalender", action: () => openPanel("panelObservatorium") },
+  { title: "RUANG REFLEKSI", sub: "Jurnal & ketenangan", action: () => openPanel("panelJurnal") }
 ];
 let portalIndex = 0;
 
 function renderPortalCarousel() {
   const p = portals[portalIndex];
-  document.getElementById("portalIcon").textContent = p.icon;
+  setIcon(document.getElementById("portalIcon"), getPortalIconName(activePhase, portalIndex), 19);
   document.getElementById("portalTitle").textContent = p.title;
   document.getElementById("portalSub").textContent = p.sub;
 
   const dots = document.getElementById("carouselDots");
   dots.replaceChildren();
   portals.forEach((item, i) => {
-    const dot = el("button", {
-      type: "button",
-      class: `carousel-dot ${i === portalIndex ? "is-active" : ""}`,
-      ariaLabel: `Pilih ${item.title}`
-    });
+    const dot = el("button", { type: "button", class: `carousel-dot ${i === portalIndex ? "is-active" : ""}`, ariaLabel: `Pilih ${item.title}` });
     dot.addEventListener("click", () => {
       portalIndex = i;
       renderPortalCarousel();
@@ -790,19 +770,26 @@ function stepPortal(delta) {
 
 document.getElementById("portalPrev").addEventListener("click", () => stepPortal(-1));
 document.getElementById("portalNext").addEventListener("click", () => stepPortal(1));
-document.getElementById("portalBtn").addEventListener("click", (e) => {
-  const btn = e.currentTarget;
-  btn.classList.remove("is-entering");
-  void btn.offsetWidth;
-  btn.classList.add("is-entering");
-  setTimeout(() => portals[portalIndex].action(), 220);
+document.getElementById("portalBtn").addEventListener("click", () => {
+  const wrap = document.getElementById("portalBtnWrap");
+  const sub = document.getElementById("portalSub");
+  const origSub = portals[portalIndex].sub;
+  wrap.classList.remove("is-entering");
+  void wrap.offsetWidth;
+  wrap.classList.add("is-entering");
+  sub.textContent = "Transisi masuk...";
+  setTimeout(() => {
+    portals[portalIndex].action();
+    setTimeout(() => {
+      wrap.classList.remove("is-entering");
+      sub.textContent = origSub;
+    }, 300);
+  }, 420);
 });
 
 let swipeStartX = 0;
 const carouselEl = document.getElementById("portalCarousel");
-carouselEl.addEventListener("touchstart", (e) => {
-  swipeStartX = e.changedTouches[0].clientX;
-}, { passive: true });
+carouselEl.addEventListener("touchstart", (e) => { swipeStartX = e.changedTouches[0].clientX; }, { passive: true });
 carouselEl.addEventListener("touchend", (e) => {
   const dx = e.changedTouches[0].clientX - swipeStartX;
   if (Math.abs(dx) > 42) stepPortal(dx < 0 ? 1 : -1);
@@ -810,34 +797,17 @@ carouselEl.addEventListener("touchend", (e) => {
 
 document.addEventListener("keydown", (e) => {
   const activeTag = document.activeElement?.tagName;
-  const hasOpenDialog = Boolean(document.querySelector("dialog[open]"));
-  if (hasOpenDialog || ["INPUT", "TEXTAREA", "SELECT"].includes(activeTag)) return;
+  if (document.querySelector("dialog[open]") || ["INPUT", "TEXTAREA", "SELECT"].includes(activeTag)) return;
   if (e.key === "ArrowLeft") stepPortal(-1);
   if (e.key === "ArrowRight") stepPortal(1);
 });
 
 /* ---------- 7. Atlas 2 Tingkat ---------- */
 const STUDY_TOPICS = {
-  "ilmu-alam": {
-    title: "Ilmu Alam",
-    category: "Alam & Ketenangan",
-    desc: "Memahami harmoni ekosistem, iklim tropis, dan ketenangan belantara Indonesia."
-  },
-  kosmos: {
-    title: "Kosmos",
-    category: "Kosmik & Sains",
-    desc: "Menyelami astrofisika, bintang, ruang-waktu, dan rasa ingin tahu ilmiah."
-  },
-  sejarah: {
-    title: "Sejarah",
-    category: "Sejarah & Tokoh Dunia",
-    desc: "Menelusuri gagasan tokoh Nusantara dan pemikir dunia lintas generasi."
-  },
-  filsafat: {
-    title: "Filsafat",
-    category: "Filsafat & Stoikisme",
-    desc: "Latihan nalar, kendali diri, etika, dan ketenangan batin ala stoikisme."
-  }
+  "ilmu-alam": { title: "Ilmu Alam", category: "Alam & Ketenangan", desc: "Memahami harmoni ekosistem, iklim tropis, dan ketenangan belantara Indonesia." },
+  kosmos: { title: "Kosmos", category: "Kosmik & Sains", desc: "Menyelami astrofisika, bintang, ruang-waktu, dan rasa ingin tahu ilmiah." },
+  sejarah: { title: "Sejarah", category: "Sejarah & Tokoh Dunia", desc: "Menelusuri gagasan tokoh Nusantara dan pemikir dunia lintas generasi." },
+  filsafat: { title: "Filsafat", category: "Filsafat & Stoikisme", desc: "Latihan nalar, kendali diri, etika, dan ketenangan batin ala stoikisme." }
 };
 
 function renderAtlas(level) {
@@ -874,15 +844,10 @@ function renderAtlas(level) {
     backBtn.classList.remove("hidden");
     caption.textContent = "Peta Ruang Belajar · Pilih cabang ilmu";
     map.append(makeNode("Ruang Belajar", "Pusat Bidang Ilmu", "is-hub", () => renderAtlas("home")));
-
-    Object.entries(STUDY_TOPICS).forEach(([key, topic]) => {
+    Object.values(STUDY_TOPICS).forEach((topic) => {
       map.append(
         makeNode(topic.title, topic.category, "", () => {
-          preview.replaceChildren();
-          preview.append(
-            el("strong", { text: topic.title }),
-            el("p", { text: topic.desc })
-          );
+          preview.replaceChildren(el("strong", { text: topic.title }), el("p", { text: topic.desc }));
           const actions = el("div", { class: "inline-actions" });
           const libBtn = el("button", { type: "button", class: "outline-btn mini", text: `Baca kutipan ${topic.category}` });
           libBtn.addEventListener("click", () => {
@@ -917,7 +882,7 @@ function renderGallery() {
       [
         el("img", { src: `./assets/bg/bg-${phase}-desktop.jpg`, alt: `Lanskap ${meta.label} Nebulora`, loading: "lazy" }),
         el("div", { class: "gallery-card-label" }, [
-          el("strong", { text: `${meta.symbol} ${meta.label}` }),
+          el("strong", { class: "gl-left" }, [createIcon(meta.symbolIcon, 16), document.createTextNode(meta.label)]),
           el("span", { text: isActive ? "Aktif" : meta.range })
         ])
       ]
@@ -928,7 +893,7 @@ function renderGallery() {
       syncSettingsUI();
       applyPhaseAndClock();
       renderGallery();
-      showNotif(meta.symbol, `Suasana beralih ke ${meta.label}.`, 2600);
+      showNotif(meta.symbolIcon, `Suasana beralih ke ${meta.label}.`, 2600);
     });
     grid.append(card);
   });
@@ -937,22 +902,14 @@ function renderGallery() {
 /* ---------- 9. Observatorium ---------- */
 function renderObservatorium() {
   const now = new Date();
-  document.getElementById("obsDateLine").textContent = now.toLocaleDateString("id-ID", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  });
-
+  document.getElementById("obsDateLine").textContent = now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const meta = PHASE_META[activePhase];
   const nextMeta = PHASE_META[meta.nextPhase];
   const target = new Date(now);
   target.setHours(meta.nextHour, 0, 0, 0);
   if (target <= now) target.setDate(target.getDate() + 1);
   const diffMin = Math.max(1, Math.round((target - now) / 60000));
-  const hrs = Math.floor(diffMin / 60);
-  const mins = diffMin % 60;
-  document.getElementById("obsPhaseCountdown").textContent = `${nextMeta.label} dalam ${hrs}j ${mins}m`;
+  document.getElementById("obsPhaseCountdown").textContent = `${nextMeta.label} dalam ${Math.floor(diffMin / 60)}j ${diffMin % 60}m`;
 
   const tl = document.getElementById("phaseTimeline");
   tl.replaceChildren();
@@ -960,7 +917,8 @@ function renderObservatorium() {
     const pm = PHASE_META[phase];
     tl.append(
       el("div", { class: `phase-chip ${phase === activePhase ? "is-now" : ""}` }, [
-        el("strong", { text: `${pm.symbol} ${pm.label}` }),
+        createIcon(pm.symbolIcon, 16),
+        el("strong", { text: pm.label }),
         el("span", { text: pm.range })
       ])
     );
@@ -977,12 +935,8 @@ function renderObservatorium() {
   let nextKey = "Fajr";
   for (const [k] of PRAYER_LABELS) {
     const [h, m] = times[k].split(":").map(Number);
-    if (h * 60 + m > nowMin) {
-      nextKey = k;
-      break;
-    }
+    if (h * 60 + m > nowMin) { nextKey = k; break; }
   }
-
   const grid = document.getElementById("prayerGrid");
   grid.replaceChildren();
   PRAYER_LABELS.forEach(([key, label]) => {
@@ -1001,7 +955,7 @@ function renderObservatorium() {
     evList.append(
       el("div", { class: "event-row" }, [
         el("div", { class: "event-row-left" }, [
-          el("span", { text: ev.icon }),
+          el("span", { class: "ev-ic" }, [createIcon(ev.icon, 16)]),
           el("strong", { text: ev.name })
         ]),
         el("span", { class: "event-row-right", text: `${ev.labelDate} · ${badge}` })
@@ -1009,14 +963,13 @@ function renderObservatorium() {
     );
   });
 }
-
 document.getElementById("obsTestAzanBtn").addEventListener("click", () => triggerAzan());
 
 /* ---------- 10. Mode Pemandangan (Zen Mode) ---------- */
 document.getElementById("btnZenMode").addEventListener("click", () => document.body.classList.add("zen-mode"));
 document.getElementById("btnExitZen").addEventListener("click", () => document.body.classList.remove("zen-mode"));
 
-/* ---------- 11. Profil, Grafik 7 Hari & Lencana Segienam ---------- */
+/* ---------- 11. Profil, Grafik Glow 7 Hari & 50 Lencana Asli ---------- */
 function formatDuration(totalMin) {
   if (totalMin < 60) return `${totalMin} m`;
   const h = Math.floor(totalMin / 60);
@@ -1024,16 +977,17 @@ function formatDuration(totalMin) {
   return m ? `${h}j ${m}m` : `${h} JAM`;
 }
 
+// Lencana utama menggunakan potongan asli dari 01_Koleksi_50_Logo_Lencana_Nebulora.jpg
 function getBadges() {
   return [
-    { id: "first", icon: "🌱", name: "Langkah Pertama", hint: "Membuka ruang Nebulora pertama kali.", unlocked: true },
-    { id: "focus1", icon: "⏳", name: "Fokus Perdana", hint: "Menyelesaikan 1 sesi Timer Fokus.", unlocked: state.totalSessions >= 1 },
-    { id: "journal1", icon: "📓", name: "Penulis Sunyi", hint: "Menyimpan minimal 1 catatan jurnal.", unlocked: state.journal.length >= 1 },
-    { id: "fav1", icon: "♥", name: "Pencari Makna", hint: "Menyimpan minimal 1 kutipan favorit.", unlocked: state.favoriteQuotes.length >= 1 },
-    { id: "phases", icon: "🌓", name: "Penjelajah Waktu", hint: "Menjelajahi minimal 3 fase waktu.", unlocked: state.visitedPhases.length >= 3 },
-    { id: "streak3", icon: "🔥", name: "Rutin 3 Hari", hint: "Mencapai streak kunjungan 3 hari.", unlocked: state.streak >= 3 },
-    { id: "hour1", icon: "✨", name: "Satu Jam Tenang", hint: "Mengumpulkan 60 menit waktu fokus.", unlocked: state.totalMinutes >= 60 },
-    { id: "streak7", icon: "🏆", name: "Konsisten Sepekan", hint: "Mencapai streak kunjungan 7 hari.", unlocked: state.streak >= 7 }
+    { id: "first", num: 2, name: "Langkah Awal", hint: "Membuka ruang Nebulora pertama kali.", unlocked: true },
+    { id: "focus1", num: 34, name: "Fokus Perdana", hint: "Menyelesaikan 1 sesi Timer Fokus.", unlocked: state.totalSessions >= 1 },
+    { id: "journal1", num: 36, name: "Penulis Sunyi", hint: "Menyimpan minimal 1 catatan jurnal.", unlocked: state.journal.length >= 1 },
+    { id: "fav1", num: 37, name: "Pencari Makna", hint: "Menyimpan minimal 1 kutipan favorit.", unlocked: state.favoriteQuotes.length >= 1 },
+    { id: "phases", num: 9, name: "Penjelajah", hint: "Menjelajahi minimal 3 fase waktu.", unlocked: state.visitedPhases.length >= 3 },
+    { id: "streak3", num: 39, name: "Rutin 3 Hari", hint: "Mencapai streak kunjungan 3 hari.", unlocked: state.streak >= 3 },
+    { id: "hour1", num: 40, name: "1 Jam Tenang", hint: "Mengumpulkan 60 menit waktu fokus.", unlocked: state.totalMinutes >= 60 },
+    { id: "streak7", num: 47, name: "Sepekan Utuh", hint: "Mencapai streak kunjungan 7 hari.", unlocked: state.streak >= 7 }
   ];
 }
 
@@ -1045,11 +999,7 @@ function renderWeeklyChart() {
   const total = vals.reduce((a, b) => a + b, 0);
   document.getElementById("weeklyTotalLabel").textContent = `${formatDuration(total)} pekan ini`;
 
-  const w = 320;
-  const h = 104;
-  const padX = 20;
-  const padTop = 18;
-  const padBot = 24;
+  const w = 320, h = 98, padX = 20, padTop = 18, padBot = 24;
   const maxVal = Math.max(30, ...vals);
   const stepX = (w - padX * 2) / 6;
 
@@ -1073,20 +1023,27 @@ function renderWeeklyChart() {
   const defs = document.createElementNS(svgNS, "defs");
   const grad = document.createElementNS(svgNS, "linearGradient");
   grad.setAttribute("id", "nebChartGrad");
-  grad.setAttribute("x1", "0");
-  grad.setAttribute("y1", "0");
-  grad.setAttribute("x2", "0");
-  grad.setAttribute("y2", "1");
+  grad.setAttribute("x1", "0"); grad.setAttribute("y1", "0");
+  grad.setAttribute("x2", "0"); grad.setAttribute("y2", "1");
   const s1 = document.createElementNS(svgNS, "stop");
-  s1.setAttribute("offset", "0%");
-  s1.setAttribute("stop-color", "var(--accent)");
-  s1.setAttribute("stop-opacity", "0.38");
+  s1.setAttribute("offset", "0%"); s1.setAttribute("stop-color", "var(--glass-border)"); s1.setAttribute("stop-opacity", "0.42");
   const s2 = document.createElementNS(svgNS, "stop");
-  s2.setAttribute("offset", "100%");
-  s2.setAttribute("stop-color", "var(--accent)");
-  s2.setAttribute("stop-opacity", "0");
+  s2.setAttribute("offset", "100%"); s2.setAttribute("stop-color", "var(--glass-border)"); s2.setAttribute("stop-opacity", "0");
   grad.append(s1, s2);
-  defs.append(grad);
+
+  const glow = document.createElementNS(svgNS, "filter");
+  glow.setAttribute("id", "nebGlow");
+  glow.setAttribute("x", "-20%"); glow.setAttribute("y", "-40%");
+  glow.setAttribute("width", "140%"); glow.setAttribute("height", "180%");
+  const blur = document.createElementNS(svgNS, "feGaussianBlur");
+  blur.setAttribute("stdDeviation", "2.6");
+  blur.setAttribute("result", "blur");
+  const merge = document.createElementNS(svgNS, "feMerge");
+  const m1 = document.createElementNS(svgNS, "feMergeNode"); m1.setAttribute("in", "blur");
+  const m2 = document.createElementNS(svgNS, "feMergeNode"); m2.setAttribute("in", "SourceGraphic");
+  merge.append(m1, m2);
+  glow.append(blur, merge);
+  defs.append(grad, glow);
   svg.append(defs);
 
   const area = document.createElementNS(svgNS, "path");
@@ -1097,79 +1054,87 @@ function renderWeeklyChart() {
   const line = document.createElementNS(svgNS, "path");
   line.setAttribute("d", lineD);
   line.setAttribute("fill", "none");
-  line.setAttribute("stroke", "var(--accent)");
-  line.setAttribute("stroke-width", "2.4");
+  line.setAttribute("stroke", "var(--glass-border)");
+  line.setAttribute("stroke-width", "2.6");
   line.setAttribute("stroke-linecap", "round");
+  line.setAttribute("filter", "url(#nebGlow)");
+  line.setAttribute("class", "chart-line-draw");
   svg.append(line);
 
   pts.forEach((p, i) => {
     const dot = document.createElementNS(svgNS, "circle");
     dot.setAttribute("cx", String(p.x));
     dot.setAttribute("cy", String(p.y));
-    dot.setAttribute("r", p.v > 0 ? "3.8" : "2.4");
-    dot.setAttribute("fill", "var(--accent)");
+    dot.setAttribute("r", p.v > 0 ? "3.8" : "2.5");
+    dot.setAttribute("fill", "var(--glass-border)");
+    if (p.v > 0) dot.setAttribute("filter", "url(#nebGlow)");
     svg.append(dot);
 
     if (p.v > 0) {
-      const valTxt = document.createElementNS(svgNS, "text");
-      valTxt.setAttribute("x", String(p.x));
-      valTxt.setAttribute("y", String(p.y - 7));
-      valTxt.setAttribute("text-anchor", "middle");
-      valTxt.setAttribute("class", "chart-val-label");
-      valTxt.textContent = `${p.v}m`;
-      svg.append(valTxt);
+      const vt = document.createElementNS(svgNS, "text");
+      vt.setAttribute("x", String(p.x)); vt.setAttribute("y", String(p.y - 7));
+      vt.setAttribute("text-anchor", "middle"); vt.setAttribute("class", "chart-val-label");
+      vt.textContent = `${p.v}m`;
+      svg.append(vt);
     }
 
-    const label = document.createElementNS(svgNS, "text");
-    label.setAttribute("x", String(p.x));
-    label.setAttribute("y", String(h - 6));
-    label.setAttribute("text-anchor", "middle");
-    label.setAttribute("class", "chart-axis-label");
-    label.textContent = days[i];
-    svg.append(label);
+    const lb = document.createElementNS(svgNS, "text");
+    lb.setAttribute("x", String(p.x)); lb.setAttribute("y", String(h - 6));
+    lb.setAttribute("text-anchor", "middle"); lb.setAttribute("class", "chart-axis-label");
+    lb.textContent = days[i];
+    svg.append(lb);
   });
 
   wrap.append(svg);
+}
+
+function makeBadgeTile(num, name, hint, unlocked) {
+  const numStr = String(num).padStart(2, "0");
+  const imgWrap = el("div", { class: "badge-img-wrap" }, [
+    el("img", { src: `./assets/badges/badge-${numStr}.png`, alt: name, class: "badge-img", loading: "lazy" })
+  ]);
+  if (!unlocked) {
+    imgWrap.append(el("span", { class: "badge-lock-overlay" }, [createIcon("lock", 14)]));
+  }
+  const tile = el("button", { type: "button", class: `badge-tile ${unlocked ? "is-unlocked" : "is-locked"}`, title: `${name}: ${hint}` }, [
+    imgWrap,
+    el("span", { class: "badge-label", text: name })
+  ]);
+  tile.addEventListener("click", () => {
+    document.getElementById("badgeHint").textContent = `${unlocked ? "Diraih" : "Terkunci"} · ${name}: ${hint}`;
+  });
+  return tile;
 }
 
 function renderBadges() {
   const grid = document.getElementById("badgesGrid");
   grid.replaceChildren();
   const badges = getBadges();
-  const unlockedCount = badges.filter((b) => b.unlocked).length;
-  document.getElementById("badgeCountLabel").textContent = `${unlockedCount} / ${badges.length} diraih`;
-  const svgNS = "http://www.w3.org/2000/svg";
+  const unlockedNums = new Set(badges.filter((b) => b.unlocked).map((b) => b.num));
+  document.getElementById("badgeCountLabel").textContent = `${unlockedNums.size} / ${badges.length}`;
+  badges.forEach((b) => grid.append(makeBadgeTile(b.num, b.name, b.hint, b.unlocked)));
 
-  badges.forEach((b) => {
-    const hex = document.createElementNS(svgNS, "svg");
-    hex.setAttribute("viewBox", "0 0 48 48");
-    hex.setAttribute("class", "hex-frame");
-    hex.setAttribute("aria-hidden", "true");
-    const poly = document.createElementNS(svgNS, "polygon");
-    poly.setAttribute("points", "24,3 43,13.5 43,34.5 24,45 5,34.5 5,13.5");
-    poly.setAttribute("fill", b.unlocked ? "color-mix(in srgb, var(--accent) 18%, transparent)" : "rgba(255,255,255,0.04)");
-    poly.setAttribute("stroke", b.unlocked ? "var(--accent)" : "var(--text-muted)");
-    poly.setAttribute("stroke-width", "1.6");
-    hex.append(poly);
-
-    const tile = el(
-      "button",
-      {
-        type: "button",
-        class: `badge-tile ${b.unlocked ? "is-unlocked" : "is-locked"}`,
-        title: `${b.name}: ${b.hint}`
-      },
-      [
-        el("div", { class: "badge-hex" }, [hex, el("span", { class: "badge-glyph", text: b.unlocked ? b.icon : "🔒" })]),
-        el("span", { class: "badge-label", text: b.name })
-      ]
-    );
-    tile.addEventListener("click", () => {
-      document.getElementById("badgeHint").textContent = `${b.unlocked ? "Diraih" : "Terkunci"} · ${b.name}: ${b.hint}`;
-    });
-    grid.append(tile);
-  });
+  const allGrid = document.getElementById("badgesAllGrid");
+  if (!allGrid.children.length) {
+    for (let i = 1; i <= 50; i++) {
+      const known = badges.find((b) => b.num === i);
+      allGrid.append(
+        makeBadgeTile(
+          i,
+          known ? known.name : `#${String(i).padStart(2, "0")}`,
+          known ? known.hint : "Segera dibuka pada pembaruan pencapaian Nebulora.",
+          known ? known.unlocked : false
+        )
+      );
+    }
+  }
 }
+
+document.getElementById("toggleAllBadgesBtn").addEventListener("click", (e) => {
+  const allGrid = document.getElementById("badgesAllGrid");
+  const isHidden = allGrid.classList.toggle("hidden");
+  e.currentTarget.textContent = isHidden ? "Lihat 50" : "Tutup 50";
+});
 
 function renderProfile() {
   document.getElementById("profileName").textContent = state.name;
@@ -1177,12 +1142,22 @@ function renderProfile() {
   document.getElementById("statSessions").textContent = String(state.totalSessions);
   document.getElementById("statMinutes").textContent = formatDuration(state.totalMinutes);
   document.getElementById("timerDailyStat").textContent = `Sesi hari ini · ${state.sessionsToday} selesai`;
-  document.getElementById("avatarImg").src = state.avatar || "./assets/logo/logo-nebulora-icon.png";
+
+  const img = document.getElementById("avatarImg");
+  const placeholder = document.getElementById("avatarPlaceholder");
+  if (state.avatar) {
+    img.src = state.avatar;
+    img.classList.remove("hidden");
+    placeholder.classList.add("hidden");
+  } else {
+    img.classList.add("hidden");
+    placeholder.classList.remove("hidden");
+  }
+
   renderWeeklyChart();
   renderBadges();
 }
 
-/* Edit nama inline (tanpa prompt browser) */
 document.getElementById("editNameBtn").addEventListener("click", () => {
   document.getElementById("profileNameView").classList.add("hidden");
   const form = document.getElementById("profileNameForm");
@@ -1205,7 +1180,6 @@ document.getElementById("profileNameForm").addEventListener("submit", (e) => {
   document.getElementById("profileNameView").classList.remove("hidden");
 });
 
-/* Upload & kompresi avatar (maks 256px agar hemat localStorage) */
 document.getElementById("avatarInput").addEventListener("change", (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
@@ -1219,22 +1193,19 @@ document.getElementById("avatarInput").addEventListener("change", (e) => {
       canvas.height = size;
       const ctx = canvas.getContext("2d");
       const scale = Math.max(size / img.width, size / img.height);
-      const sw = size / scale;
-      const sh = size / scale;
-      const sx = (img.width - sw) / 2;
-      const sy = (img.height - sh) / 2;
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+      const sw = size / scale, sh = size / scale;
+      ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, size, size);
       state.avatar = canvas.toDataURL("image/jpeg", 0.82);
       saveState();
       renderProfile();
-      showNotif("📷", "Foto avatar diperbarui.", 2400);
+      showNotif("camera", "Foto avatar diperbarui.", 2400);
     };
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
 });
 
-/* ---------- 12. Timer Fokus (Drift-free wall clock) ---------- */
+/* ---------- 12. Timer Fokus ---------- */
 let timerMode = "focus";
 let timerDuration = 25 * 60;
 let timerRemaining = timerDuration;
@@ -1266,15 +1237,11 @@ function playChime(freqs = [528, 660], force = false) {
 
 function updateTimerUI() {
   const safeRem = Math.max(0, timerRemaining);
-  const m = String(Math.floor(safeRem / 60)).padStart(2, "0");
-  const s = String(safeRem % 60).padStart(2, "0");
-  const text = `${m}:${s}`;
+  const text = `${String(Math.floor(safeRem / 60)).padStart(2, "0")}:${String(safeRem % 60).padStart(2, "0")}`;
   document.getElementById("timerDisplay").textContent = text;
-  document.getElementById("timerModeLabel").textContent =
-    timerMode === "break" ? "Istirahat" : timerMode === "custom" ? "Fokus Kustom" : "Fokus";
+  document.getElementById("timerModeLabel").textContent = timerMode === "break" ? "Istirahat" : timerMode === "custom" ? "Fokus Kustom" : "Fokus";
   const pct = 1 - safeRem / Math.max(1, timerDuration);
   document.getElementById("timerProgress").style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - pct));
-
   document.title = timerInterval ? `${text} · Fokus — Nebulora` : "Nebulora — Ruang Utama";
 }
 
@@ -1289,8 +1256,7 @@ function stopTimerInterval() {
 function setTimerMode(mode, customMin = 45) {
   stopTimerInterval();
   timerMode = mode;
-  const clamped = Math.min(180, Math.max(1, Number(customMin) || 45));
-  timerDuration = mode === "focus" ? 25 * 60 : mode === "break" ? 5 * 60 : clamped * 60;
+  timerDuration = mode === "focus" ? 25 * 60 : mode === "break" ? 5 * 60 : Math.min(180, Math.max(1, Number(customMin) || 45)) * 60;
   timerRemaining = timerDuration;
   updateTimerUI();
 }
@@ -1304,7 +1270,6 @@ document.querySelectorAll("#timerModes .seg-pill").forEach((btn) => {
     setTimerMode(m, Number(document.getElementById("customMinutes").value || 45));
   });
 });
-
 document.querySelectorAll("[data-preset]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const mins = Number(btn.dataset.preset);
@@ -1312,16 +1277,11 @@ document.querySelectorAll("[data-preset]").forEach((btn) => {
     setTimerMode("custom", mins);
   });
 });
-
 document.getElementById("applyCustomTimer").addEventListener("click", () => {
   setTimerMode("custom", Number(document.getElementById("customMinutes").value || 45));
 });
-
 document.getElementById("timerStartPause").addEventListener("click", (e) => {
-  if (timerInterval) {
-    stopTimerInterval();
-    return;
-  }
+  if (timerInterval) { stopTimerInterval(); return; }
   timerEndAt = Date.now() + timerRemaining * 1000;
   e.currentTarget.textContent = "Jeda";
   timerInterval = setInterval(() => {
@@ -1339,20 +1299,17 @@ document.getElementById("timerStartPause").addEventListener("click", (e) => {
         saveState();
         renderProfile();
       }
-      showNotif("⏳", timerMode === "break" ? "Waktu istirahat selesai." : "Sesi fokus selesai! Istirahat sejenak.", 8000);
+      showNotif("timer", timerMode === "break" ? "Waktu istirahat selesai." : "Sesi fokus selesai! Istirahat sejenak.", 8000);
       timerRemaining = timerDuration;
     }
     updateTimerUI();
   }, 250);
   updateTimerUI();
 });
-
-document.getElementById("timerReset").addEventListener("click", () => {
-  setTimerMode(timerMode, Number(document.getElementById("customMinutes").value || 45));
-});
+document.getElementById("timerReset").addEventListener("click", () => setTimerMode(timerMode, Number(document.getElementById("customMinutes").value || 45)));
 document.getElementById("timerMute").addEventListener("click", (e) => {
   timerMuted = !timerMuted;
-  e.currentTarget.textContent = timerMuted ? "🔕" : "🔔";
+  setIcon(e.currentTarget, timerMuted ? "bellOff" : "bell", 16);
 });
 
 /* ---------- 13. Jurnal / Logbook (XSS-Safe) ---------- */
@@ -1369,12 +1326,10 @@ function renderJournal() {
   const list = document.getElementById("journalList");
   list.replaceChildren();
   document.getElementById("journalCountLabel").textContent = `${state.journal.length} catatan`;
-
   if (!state.journal.length) {
     list.append(el("p", { class: "muted-small", text: "Belum ada catatan tersimpan." }));
     return;
   }
-
   state.journal.forEach((item, idx) => {
     const delBtn = el("button", { type: "button", class: "icon-mini", title: "Hapus catatan", ariaLabel: "Hapus catatan", text: "×" });
     delBtn.addEventListener("click", () => {
@@ -1382,15 +1337,12 @@ function renderJournal() {
       saveState();
       renderJournal();
     });
-
-    const card = el("article", { class: "journal-item" }, [
-      el("div", { class: "journal-item-meta" }, [
-        el("span", { text: `${item.mood} · ${item.date}` }),
-        delBtn
-      ]),
-      el("div", { class: "journal-item-text", text: item.text })
-    ]);
-    list.append(card);
+    list.append(
+      el("article", { class: "journal-item" }, [
+        el("div", { class: "journal-item-meta" }, [el("span", { text: `${item.mood} · ${item.date}` }), delBtn]),
+        el("div", { class: "journal-item-text", text: item.text })
+      ])
+    );
   });
 }
 
@@ -1403,17 +1355,12 @@ document.getElementById("saveJournalBtn").addEventListener("click", () => {
   input.value = "";
   saveState();
   renderJournal();
-  showNotif("📓", "Catatan jurnal tersimpan.", 2800);
+  showNotif("journal", "Catatan jurnal tersimpan.", 2800);
 });
 
 document.getElementById("exportJournalBtn").addEventListener("click", () => {
-  if (!state.journal.length) {
-    showNotif("ℹ️", "Belum ada catatan untuk diekspor.", 2600);
-    return;
-  }
-  const content = state.journal
-    .map((j) => `[${j.date}] (${j.mood})\n${j.text}\n`)
-    .join("\n---\n\n");
+  if (!state.journal.length) { showNotif("info", "Belum ada catatan untuk diekspor.", 2600); return; }
+  const content = state.journal.map((j) => `[${j.date}] (${j.mood})\n${j.text}\n`).join("\n---\n\n");
   downloadBlob(`jurnal-nebulora-${localDateKey()}.txt`, content, "text/plain;charset=utf-8");
 });
 
@@ -1421,29 +1368,26 @@ function downloadBlob(filename, content, type) {
   const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.append(a);
-  a.click();
-  a.remove();
+  a.href = url; a.download = filename;
+  document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/* ---------- 14. Pengaturan, Cadangan, Info & Suara Alam ---------- */
+/* ---------- 14. Pengaturan, Cadangan, Info & Audio Suasana ---------- */
 const INFO_COPY = {
   tentang: {
     title: "Tentang Nebulora",
-    body: "Nebulora adalah ruang beranda dan belajar tenang bernuansa alam serta kosmik Indonesia yang menyesuaikan 4 fase waktu (Fajar, Siang, Senja, Malam) secara otomatis. Dilengkapi 100 kutipan terverifikasi, 105 gaya tipografi, cuaca langsung, jadwal salat, timer fokus, dan jurnal pribadi.",
+    body: "Nebulora adalah ruang beranda dan belajar tenang bernuansa alam serta kosmik Indonesia yang menyesuaikan 4 fase waktu (Fajar, Siang, Senja, Malam) secara otomatis. Dilengkapi 100 kutipan terverifikasi, 105 gaya tipografi, 50 aset lencana segienam asli, cuaca langsung, jadwal salat, timer fokus, dan jurnal pribadi.",
     links: [{ label: "Repositori GitHub", href: "https://github.com/trimoy/Nebulora" }]
   },
   privasi: {
     title: "Kebijakan Privasi",
-    body: "Seluruh data pribadi Anda (nama panggilan, foto avatar, statistik fokus mingguan, lencana, jurnal, kutipan favorit, dan preferensi) tersimpan lokal di perangkat Anda melalui localStorage. Koordinat kota hanya dipakai untuk memuat cuaca publik (Open-Meteo) dan jadwal salat (Aladhan) tanpa akun atau pelacak.",
+    body: "Seluruh data pribadi Anda tersimpan lokal di perangkat Anda melalui localStorage. Koordinat kota hanya dipakai untuk memuat cuaca publik (Open-Meteo) dan jadwal salat (Aladhan) tanpa akun atau pelacak.",
     links: []
   },
   kontak: {
     title: "Kontak & Kontribusi",
-    body: "Ada saran, laporan kendala, atau usulan kutipan Batch 2? Silakan sampaikan melalui halaman Issues pada repositori GitHub proyek Nebulora.",
+    body: "Ada saran, laporan kendala, atau usulan kutipan Batch 2? Sampaikan melalui halaman Issues pada repositori GitHub proyek Nebulora.",
     links: [{ label: "Buka GitHub Issues", href: "https://github.com/trimoy/Nebulora/issues" }]
   }
 };
@@ -1457,15 +1401,7 @@ document.querySelectorAll("[data-info]").forEach((btn) => {
     const extra = document.getElementById("infoExtra");
     extra.replaceChildren();
     item.links.forEach((lk) => {
-      extra.append(
-        el("a", {
-          href: lk.href,
-          target: "_blank",
-          rel: "noopener noreferrer",
-          class: "info-link-pill",
-          text: `${lk.label} ↗`
-        })
-      );
+      extra.append(el("a", { href: lk.href, target: "_blank", rel: "noopener noreferrer", class: "info-link-pill", text: `${lk.label} ↗` }));
     });
     openPanel("panelInfo");
   });
@@ -1506,33 +1442,18 @@ function handleCityChange(newCityId) {
 }
 document.getElementById("citySelect").addEventListener("change", (e) => handleCityChange(e.target.value));
 document.getElementById("wpCitySelect").addEventListener("change", (e) => handleCityChange(e.target.value));
-
-document.getElementById("toggleMotion").addEventListener("change", (e) => {
-  state.motion = e.target.checked;
-  saveState();
-  syncSettingsUI();
-});
-document.getElementById("toggleWeather").addEventListener("change", (e) => {
-  state.weather = e.target.checked;
-  saveState();
-  fetchWeather(false);
-});
-document.getElementById("toggleSpecialAudio").addEventListener("change", (e) => {
-  state.specialAudio = e.target.checked;
-  saveState();
-});
+document.getElementById("toggleMotion").addEventListener("change", (e) => { state.motion = e.target.checked; saveState(); syncSettingsUI(); });
+document.getElementById("toggleWeather").addEventListener("change", (e) => { state.weather = e.target.checked; saveState(); fetchWeather(false); });
+document.getElementById("toggleSpecialAudio").addEventListener("change", (e) => { state.specialAudio = e.target.checked; saveState(); });
 
 function setAzanEnabled(enabled) {
-  state.azan = enabled;
-  saveState();
-  syncSettingsUI();
+  state.azan = enabled; saveState(); syncSettingsUI();
   if (enabled) fetchPrayerTimes(false);
 }
 document.getElementById("toggleAzanProfil").addEventListener("change", (e) => setAzanEnabled(e.target.checked));
 document.getElementById("toggleAzanSettings").addEventListener("change", (e) => setAzanEnabled(e.target.checked));
 document.getElementById("testAzanBtn").addEventListener("click", () => triggerAzan());
 
-/* Audio Suasana Web Audio API (fase-adaptif & lembut) */
 function toggleAmbientSound(on) {
   if (!on) {
     if (ambientNodes) {
@@ -1555,42 +1476,29 @@ function toggleAmbientSound(on) {
     let lastOut = 0;
     for (let i = 0; i < len; i++) {
       const white = Math.random() * 2 - 1;
-      data[i] = (lastOut + 0.02 * white) / 1.02; // brown noise hangat
+      data[i] = (lastOut + 0.02 * white) / 1.02;
       lastOut = data[i];
       data[i] *= 0.22;
     }
     const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-
+    source.buffer = buffer; source.loop = true;
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
     filter.frequency.value = isRaining ? 920 : activePhase === "siang" ? 540 : activePhase === "fajar" ? 420 : 320;
-
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, ctx.currentTime);
     gain.gain.setTargetAtTime(0.28, ctx.currentTime, 0.6);
-
-    source.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
+    source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
     source.start();
     ambientNodes = { source, filter, gain };
   } catch {}
 }
+document.getElementById("toggleAmbient").addEventListener("change", (e) => { state.ambient = e.target.checked; saveState(); toggleAmbientSound(state.ambient); });
 
-document.getElementById("toggleAmbient").addEventListener("change", (e) => {
-  state.ambient = e.target.checked;
-  saveState();
-  toggleAmbientSound(state.ambient);
-});
-
-/* Cadangan & Pemulihan JSON */
 document.getElementById("exportBackupBtn").addEventListener("click", () => {
   downloadBlob(`nebulora-backup-${localDateKey()}.json`, JSON.stringify(state, null, 2), "application/json");
-  showNotif("💾", "Cadangan lokal berhasil diunduh.", 2800);
+  showNotif("save", "Cadangan lokal berhasil diunduh.", 2800);
 });
-
 document.getElementById("importBackupInput").addEventListener("change", (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
@@ -1600,27 +1508,16 @@ document.getElementById("importBackupInput").addEventListener("change", (e) => {
       const parsed = JSON.parse(String(reader.result));
       if (typeof parsed !== "object" || !parsed) throw new Error("invalid");
       state = { ...defaultState, ...parsed };
-      syncDailyAndWeeklyState();
-      syncSettingsUI();
-      renderProfile();
-      renderJournal();
-      applyPhaseAndClock();
-      showNotif("✅", "Cadangan berhasil dipulihkan.", 3000);
-    } catch {
-      showNotif("⚠️", "File cadangan JSON tidak valid.");
-    }
+      syncDailyAndWeeklyState(); syncSettingsUI(); renderProfile(); renderJournal(); applyPhaseAndClock();
+      showNotif("check", "Cadangan berhasil dipulihkan.", 3000);
+    } catch { showNotif("alert", "File cadangan JSON tidak valid."); }
   };
   reader.readAsText(file);
   e.target.value = "";
 });
 
-/* Reset Data (Konfirmasi inline tanpa dialog browser) */
-document.getElementById("resetDataBtn").addEventListener("click", () => {
-  document.getElementById("resetConfirmBar").classList.remove("hidden");
-});
-document.getElementById("cancelResetBtn").addEventListener("click", () => {
-  document.getElementById("resetConfirmBar").classList.add("hidden");
-});
+document.getElementById("resetDataBtn").addEventListener("click", () => document.getElementById("resetConfirmBar").classList.remove("hidden"));
+document.getElementById("cancelResetBtn").addEventListener("click", () => document.getElementById("resetConfirmBar").classList.add("hidden"));
 document.getElementById("confirmResetBtn").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(WEATHER_CACHE_KEY);
@@ -1628,11 +1525,8 @@ document.getElementById("confirmResetBtn").addEventListener("click", () => {
   state = { ...defaultState, weeklyMinutes: [0, 0, 0, 0, 0, 0, 0], visitedPhases: [], favoriteQuotes: [], journal: [] };
   syncDailyAndWeeklyState();
   document.getElementById("resetConfirmBar").classList.add("hidden");
-  syncSettingsUI();
-  renderProfile();
-  renderJournal();
-  applyPhaseAndClock();
-  showNotif("🧹", "Seluruh data lokal Nebulora telah direset.", 3000);
+  syncSettingsUI(); renderProfile(); renderJournal(); applyPhaseAndClock();
+  showNotif("check", "Seluruh data lokal Nebulora telah direset.", 3000);
 });
 
 /* ---------- 15. Partikel Alam, Tanggal Khusus & Hujan ---------- */
@@ -1640,26 +1534,18 @@ function startParticles(mode = "star") {
   currentParticleMode = mode;
   const canvas = document.getElementById("particleCanvas");
   const ctx = canvas.getContext("2d");
-  const resize = () => {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  };
+  const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
   resize();
   window.addEventListener("resize", resize);
 
-  const count = mode === "lantern" ? 18 : mode === "firefly" ? 26 : 34;
+  const count = mode === "lantern" ? 18 : mode === "firefly" ? 26 : 32;
   const items = Array.from({ length: count }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,
-    r: mode === "lantern" ? 4.5 + Math.random() * 4.5 : mode === "petal" ? 2.8 + Math.random() * 2.8 : mode === "firefly" ? 1.5 + Math.random() * 1.6 : 0.8 + Math.random() * 1.3,
-    vy:
-      mode === "petal"
-        ? 0.45 + Math.random() * 0.65
-        : mode === "lantern"
-          ? -(0.28 + Math.random() * 0.45)
-          : (Math.random() - 0.5) * 0.14,
-    vx: mode === "petal" ? 0.25 + Math.random() * 0.4 : (Math.random() - 0.5) * 0.22,
-    a: mode === "star" ? 0.2 + Math.random() * 0.42 : 0.28 + Math.random() * 0.55,
+    r: mode === "lantern" ? 4.5 + Math.random() * 4.5 : mode === "petal" ? 2.8 + Math.random() * 2.8 : mode === "firefly" ? 1.4 + Math.random() * 1.5 : 0.7 + Math.random() * 1.1,
+    vy: mode === "petal" ? 0.45 + Math.random() * 0.65 : mode === "lantern" ? -(0.28 + Math.random() * 0.45) : (Math.random() - 0.5) * 0.14,
+    vx: mode === "petal" ? 0.25 + Math.random() * 0.4 : (Math.random() - 0.5) * 0.2,
+    a: mode === "star" ? 0.18 + Math.random() * 0.4 : 0.28 + Math.random() * 0.55,
     phase: Math.random() * Math.PI * 2,
     speed: 0.014 + Math.random() * 0.022
   }));
@@ -1678,68 +1564,40 @@ function startParticles(mode = "star") {
         p.phase += p.speed;
         p.x += p.vx + (currentParticleMode === "firefly" ? Math.sin(p.phase) * 0.28 : 0);
         p.y += p.vy + (currentParticleMode === "firefly" ? Math.cos(p.phase * 0.9) * 0.22 : 0);
-
         if (p.y < -20) p.y = canvas.height + 20;
         if (p.y > canvas.height + 20) p.y = -20;
         if (p.x < -20) p.x = canvas.width + 20;
         if (p.x > canvas.width + 20) p.x = -20;
-
         const alpha = p.a * (0.65 + 0.35 * Math.sin(p.phase));
         ctx.save();
         if (currentParticleMode === "lantern") {
-          ctx.fillStyle = `rgba(246,185,126,${alpha})`;
-          ctx.shadowColor = "rgba(246,185,126,0.75)";
-          ctx.shadowBlur = 12;
-          ctx.beginPath();
-          ctx.ellipse(p.x, p.y, p.r * 0.78, p.r, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = `rgba(246,185,126,${alpha})`; ctx.shadowColor = "rgba(246,185,126,0.75)"; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 0.78, p.r, 0, 0, Math.PI * 2); ctx.fill();
         } else if (currentParticleMode === "petal") {
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.phase);
-          ctx.fillStyle = `rgba(255,212,220,${alpha})`;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.translate(p.x, p.y); ctx.rotate(p.phase); ctx.fillStyle = `rgba(255,212,220,${alpha})`;
+          ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
         } else if (currentParticleMode === "firefly") {
-          ctx.fillStyle = `rgba(170,248,186,${alpha})`;
-          ctx.shadowColor = "rgba(110,231,183,0.85)";
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = `rgba(170,248,186,${alpha})`; ctx.shadowColor = "rgba(110,231,183,0.85)"; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         } else if (currentParticleMode === "sparkle") {
-          ctx.fillStyle = `rgba(255,250,224,${alpha})`;
-          ctx.translate(p.x, p.y);
-          ctx.beginPath();
-          const s = p.r * 1.45;
-          ctx.moveTo(0, -s);
-          ctx.quadraticCurveTo(0, 0, s, 0);
-          ctx.quadraticCurveTo(0, 0, 0, s);
-          ctx.quadraticCurveTo(0, 0, -s, 0);
-          ctx.quadraticCurveTo(0, 0, 0, -s);
-          ctx.fill();
+          ctx.fillStyle = `rgba(255,250,224,${alpha})`; ctx.translate(p.x, p.y);
+          ctx.beginPath(); const s = p.r * 1.45;
+          ctx.moveTo(0, -s); ctx.quadraticCurveTo(0, 0, s, 0); ctx.quadraticCurveTo(0, 0, 0, s);
+          ctx.quadraticCurveTo(0, 0, -s, 0); ctx.quadraticCurveTo(0, 0, 0, -s); ctx.fill();
         } else {
-          ctx.fillStyle = activePhase === "siang" ? `rgba(44,110,99,${alpha * 0.35})` : `rgba(255,255,255,${alpha})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = activePhase === "siang" ? `rgba(44,110,99,${alpha * 0.25})` : `rgba(255,255,255,${alpha})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       });
 
       if (isRaining && state.weather) {
         ctx.strokeStyle = activePhase === "siang" ? "rgba(44,110,99,0.28)" : "rgba(210,232,255,0.26)";
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
+        ctx.lineWidth = 1.1; ctx.beginPath();
         drops.forEach((d) => {
-          d.y += d.vy;
-          d.x -= 0.7;
-          if (d.y > canvas.height + 20) {
-            d.y = -20;
-            d.x = Math.random() * canvas.width;
-          }
-          ctx.moveTo(d.x, d.y);
-          ctx.lineTo(d.x - 1.5, d.y + d.len);
+          d.y += d.vy; d.x -= 0.7;
+          if (d.y > canvas.height + 20) { d.y = -20; d.x = Math.random() * canvas.width; }
+          ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 1.5, d.y + d.len);
         });
         ctx.stroke();
       }
@@ -1751,6 +1609,7 @@ function startParticles(mode = "star") {
 
 /* ---------- Inisialisasi ---------- */
 const todayEvent = getTodaySpecialEvent();
+initStaticIcons();
 populateCitySelects();
 preloadPhaseImages();
 applyPhaseAndClock();
