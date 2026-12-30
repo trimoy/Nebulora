@@ -818,7 +818,32 @@ body.nyepi-silent .bg-scrim { background: rgba(5, 8, 18, 0.56); }
 .wp-stat { padding: 8px 10px; border-radius: 12px; border: 1px solid var(--glass-border-soft); background: var(--glass-surface); display: flex; flex-direction: column; gap: 2px; }
 .wp-stat span { font-size: 0.68rem; color: var(--text-muted); }
 .wp-stat strong { font-size: 0.85rem; }
-.wp-next-phase { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px; }
+.wp-next-phase { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px; }
+.wp-moon-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border-soft);
+  background: var(--glass-surface);
+}
+.wp-moon-disc {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px var(--glass-glow));
+}
+[data-phase="siang"] .wp-moon-disc { filter: none; }
+.wp-moon-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.wp-moon-text strong { font-size: 0.78rem; color: var(--text-main); line-height: 1.25; }
+.wp-moon-text span { font-size: 0.68rem; color: var(--text-muted); line-height: 1.2; }
 .wp-fx-block {
   margin-bottom: 10px;
   padding-top: 8px;
@@ -884,24 +909,25 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
 /* ---------- Notifikasi Mengambang (popover="manual" di atas top-layer <dialog>) ---------- */
 .floating-notif {
   position: fixed;
-  inset: 18px auto auto 50%;
-  margin: 0;
+  inset: 16px 0 auto;
+  margin: 0 auto;
+  width: fit-content;
   z-index: 250;
-  transform: translate(-50%, -22px);
+  transform: translate3d(0, -22px, 0);
   opacity: 0;
   pointer-events: none;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: 22px;
   background: var(--glass-panel-bg);
   color: var(--text-main);
   border: 1.6px solid var(--glass-border);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36), 0 0 24px var(--glass-glow);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  max-width: min(92vw, 520px);
+  max-width: min(92vw, 480px);
   font-size: 0.84rem;
   line-height: 1.35;
   transition: opacity var(--dur-normal) var(--ease-calm), transform var(--dur-normal) var(--ease-calm), display var(--dur-normal) var(--ease-calm), overlay var(--dur-normal) var(--ease-calm);
@@ -914,10 +940,19 @@ body.zen-mode .zen-restore-pill:hover { opacity: 1; }
   display: inline-flex;
   opacity: 1;
   pointer-events: auto;
-  transform: translate(-50%, 0);
+  transform: translate3d(0, 0, 0);
   @starting-style {
     opacity: 0;
-    transform: translate(-50%, -22px);
+    transform: translate3d(0, -22px, 0);
+  }
+}
+@media (max-width: 640px) {
+  .floating-notif {
+    top: calc(env(safe-area-inset-top, 0px) + 66px);
+    padding: 9px 14px;
+    border-radius: 18px;
+    font-size: 0.78rem;
+    max-width: calc(100vw - 24px);
   }
 }
 .notif-icon { display: grid; place-items: center; color: var(--accent); flex-shrink: 0; }

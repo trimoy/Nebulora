@@ -2,6 +2,8 @@ import quotes, { QUOTE_CATEGORIES } from "./quotes.js";
 import { getTodaySpecialEvent, getUpcomingSpecialEvents } from "./events.js";
 import { getTypographyStyle, getStyleClasses } from "./typography.js";
 import { createIcon, setIcon, getPhaseIconName, getPortalIconName } from "./icons.js";
+import { getMoonInfo, createMoonPhaseSvg } from "./sky.js";
+import { createLivingScene } from "./living-scene.js";
 
 /* =========================================================
    NEBULORA — RUANG UTAMA (FIDELITAS PENUH ASET DRIVE)
@@ -634,6 +636,15 @@ function updateWeatherUI(timeText) {
 
   const nextMeta = PHASE_META[meta.nextPhase];
   document.getElementById("wpNextPhase").textContent = `${nextMeta.label} mulai ${String(meta.nextHour).padStart(2, "0")}:${String(meta.nextMin || 0).padStart(2, "0")}`;
+
+  const moon = getMoonInfo(now);
+  const moonDisc = document.getElementById("wpMoonDisc");
+  const moonName = document.getElementById("wpMoonName");
+  const moonNext = document.getElementById("wpMoonNext");
+  if (moonDisc) moonDisc.replaceChildren(createMoonPhaseSvg(moon, 28));
+  if (moonName) moonName.textContent = `${moon.name} · ${moon.illumination}%`;
+  if (moonNext) moonNext.textContent = moon.nextMajorLabel;
+
   syncWeatherFxClasses();
 }
 
@@ -1173,7 +1184,8 @@ if (galleryResetBtn) {
 /* ---------- 9. Observatorium ---------- */
 function renderObservatorium() {
   const now = new Date();
-  document.getElementById("obsDateLine").textContent = now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const moonObs = getMoonInfo(now);
+  document.getElementById("obsDateLine").textContent = `${now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · Bulan: ${moonObs.name} (${moonObs.illumination}%)`;
   const meta = PHASE_META[activePhase];
   const nextMeta = PHASE_META[meta.nextPhase];
   const target = new Date(now);
@@ -2093,384 +2105,50 @@ document.getElementById("confirmResetBtn").addEventListener("click", () => {
   showNotif("check", "Seluruh data lokal Nebulora telah direset.", 3000);
 });
 
-/* ---------- 15. Mesin Pemandangan Hidup (Idle-Stop rAF, Burung Tinggi & Hujan) ---------- */
+/* ---------- 15. Mesin Pemandangan Hidup Hybrid (living-scene.js) ---------- */
+function playWaterRippleSound(strength = 1) {
+  if (!state.ambient || todayEvent?.silent || state.volume <= 0) return;
+  try {
+    const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx = ctx;
+    if (ctx.state === "suspended") return; // Jangan paksa suara bila audio belum dibuka user
+    const t = ctx.currentTime;
+    const baseFreq = 620 + Math.random() * 240;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(baseFreq, t);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.48, t + 0.055);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.92, t + 0.16);
+    const peak = Math.max(0.0001, 0.08 * Math.min(1.2, strength) * (state.volume / 100));
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t); osc.stop(t + 0.24);
+  } catch {}
+}
+
+let livingScene = null;
 function startParticles(mode = "star") {
   currentParticleMode = todayEvent?.silent ? "star" : mode;
-
-  const canvas = document.getElementById("particleCanvas");
-  const ctx = canvas.getContext("2d");
-  let W = window.innerWidth;
-  let H = window.innerHeight;
-  let rafId = 0;
-
-  const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    canvas.style.width = `${W}px`;
-    canvas.style.height = `${H}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  resize();
-  let resizeTimer = 0;
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(resize, 160);
+  livingScene = createLivingScene({
+    canvas: document.getElementById("particleCanvas"),
+    getState: () => ({
+      phase: activePhase,
+      previewPhase,
+      motion: state.motion,
+      silent: Boolean(todayEvent?.silent),
+      weatherFx: getEffectiveWeatherFx(),
+      weatherWind: state.weather && activeWeather ? activeWeather.wind : 10,
+      storm: Boolean(state.weather && activeWeather && [95, 96, 99].includes(activeWeather.code)),
+      particleMode: currentParticleMode,
+      focusRunning: Boolean(timerInterval)
+    }),
+    onWaterRipple: playWaterRippleSound
   });
-
-  const makeItems = (specialMode, silent) => {
-    const count = silent ? 12 : specialMode === "lantern" ? 20 : specialMode === "firefly" ? 28 : 42;
-    return Array.from({ length: count }, (_, i) => ({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      r: specialMode === "lantern"
-        ? 5 + Math.random() * 4.5
-        : specialMode === "petal"
-          ? 3.2 + Math.random() * 3.0
-          : 0.9 + Math.random() * 1.9,
-      vy: specialMode === "petal"
-        ? 0.48 + Math.random() * 0.62
-        : specialMode === "lantern"
-          ? -(0.32 + Math.random() * 0.42)
-          : 0.14 + Math.random() * 0.28,
-      vx: specialMode === "petal"
-        ? 0.30 + Math.random() * 0.45
-        : (Math.random() - 0.5) * (silent ? 0.04 : 0.32),
-      a: silent ? 0.12 + Math.random() * 0.16 : 0.36 + Math.random() * 0.52,
-      phase: Math.random() * Math.PI * 2,
-      speed: silent ? 0.008 + Math.random() * 0.01 : 0.016 + Math.random() * 0.026,
-      kind: i % 3
-    }));
-  };
-
-  let lastModeKey = `${currentParticleMode}:${Boolean(todayEvent?.silent)}`;
-  let items = makeItems(currentParticleMode, Boolean(todayEvent?.silent));
-
-  const fireflies = Array.from({ length: 12 }, () => ({
-    x: Math.random() * W,
-    y: H * (0.58 + Math.random() * 0.36),
-    r: 1.5 + Math.random() * 1.8,
-    phase: Math.random() * Math.PI * 2,
-    speed: 0.018 + Math.random() * 0.022,
-    vx: (Math.random() - 0.5) * 0.36,
-    vy: (Math.random() - 0.5) * 0.18
-  }));
-
-  const rainCount = getDeviceKey() === "mobile" ? 64 : 110;
-  const drops = Array.from({ length: rainCount }, () => ({
-    x: Math.random() * W,
-    y: Math.random() * H,
-    len: 14 + Math.random() * 20,
-    vy: 8.2 + Math.random() * 5.8,
-    targetY: H * (0.70 + Math.random() * 0.27)
-  }));
-  const ripples = [];
-  const splashes = [];
-  const shootingStars = [];
-  const birds = [];
-  const cursorSparks = [];
-  let lastShootAt = performance.now() - 2500;
-  let lastBirdAt = performance.now() - 4000;
-
-  const spawnShootingStar = (bright = false) => {
-    const startX = W * (0.18 + Math.random() * 0.62);
-    const startY = H * (0.03 + Math.random() * 0.14); // Langit tinggi, tidak melintasi kutipan
-    const speed = 10 + Math.random() * 6;
-    const angle = (22 + Math.random() * 12) * (Math.PI / 180);
-    shootingStars.push({
-      x: startX, y: startY,
-      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-      len: bright ? 130 : 88 + Math.random() * 44,
-      life: 1, decay: 0.016 + Math.random() * 0.008
-    });
-  };
-
-  const spawnBirdFlock = (countBirds = 2 + Math.floor(Math.random() * 2)) => {
-    if (birds.length >= 4) return;
-    const add = Math.min(countBirds, 4 - birds.length);
-    const fromLeft = Math.random() > 0.3;
-    // Langit tinggi (7%–19% tinggi layar) agar tidak melintasi sapaan atau kutipan tengah
-    const baseY = H * (0.07 + Math.random() * 0.12);
-    const baseSpeed = 0.95 + Math.random() * 0.5;
-    for (let i = 0; i < add; i++) {
-      birds.push({
-        x: fromLeft ? -28 - i * 30 : W + 28 + i * 30,
-        y: baseY + (Math.random() - 0.5) * 18,
-        vx: (fromLeft ? 1 : -1) * (baseSpeed + Math.random() * 0.22),
-        size: 5.0 + Math.random() * 2.8,
-        wingPhase: Math.random() * Math.PI * 2,
-        wingSpeed: 0.11 + Math.random() * 0.04
-      });
-    }
-  };
-
-  phaseTransitionFn = (phase) => {
-    if (!state.motion || todayEvent?.silent) return;
-    if (phase === "malam") spawnShootingStar(true);
-    else spawnBirdFlock(3);
-    wake();
-  };
-
-  if (window.matchMedia("(pointer: fine)").matches) {
-    let lastSpark = 0;
-    window.addEventListener("pointermove", (e) => {
-      if (!state.motion || todayEvent?.silent) return;
-      const nowTs = performance.now();
-      if (nowTs - lastSpark < 40) return;
-      lastSpark = nowTs;
-      if (cursorSparks.length < 24) {
-        cursorSparks.push({
-          x: e.clientX + (Math.random() - 0.5) * 10,
-          y: e.clientY + (Math.random() - 0.5) * 10,
-          vx: (Math.random() - 0.5) * 0.65,
-          vy: -0.35 - Math.random() * 0.5,
-          r: 1.4 + Math.random() * 1.8,
-          life: 1
-        });
-      }
-    }, { passive: true });
-  }
-
-  setTimeout(() => {
-    if (!state.motion || todayEvent?.silent || isRainFxActive()) return;
-    if (activePhase === "malam") spawnShootingStar(false);
-    else spawnBirdFlock(2);
-    wake();
-  }, 1800);
-
-  function drawBird(b) {
-    const flap = Math.sin(b.wingPhase) * b.size * 0.58;
-    const isLight = activePhase === "siang";
-    ctx.strokeStyle = isLight ? "rgba(26, 62, 70, 0.36)" : "rgba(255, 245, 232, 0.36)";
-    ctx.lineWidth = 1.15;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(b.x - b.size, b.y - flap);
-    ctx.quadraticCurveTo(b.x - b.size * 0.35, b.y - b.size * 0.3 - flap * 0.3, b.x, b.y);
-    ctx.quadraticCurveTo(b.x + b.size * 0.35, b.y - b.size * 0.3 - flap * 0.3, b.x + b.size, b.y - flap);
-    ctx.stroke();
-  }
-
-  function tick(nowTs = performance.now()) {
-    rafId = 0;
-    if (document.hidden || !state.motion) {
-      ctx.clearRect(0, 0, W, H);
-      return;
-    }
-
-    const isSilent = Boolean(todayEvent?.silent);
-    const specialMode = isSilent ? "star" : currentParticleMode;
-    const modeKey = `${specialMode}:${isSilent}`;
-    if (modeKey !== lastModeKey) {
-      lastModeKey = modeKey;
-      items = makeItems(specialMode, isSilent);
-    }
-
-    ctx.clearRect(0, 0, W, H);
-    const raining = isRainFxActive();
-
-    items.forEach((p) => {
-      p.phase += p.speed;
-      if (specialMode !== "star") {
-        p.x += p.vx; p.y += p.vy;
-      } else if (activePhase === "siang") {
-        p.x += Math.sin(p.phase * 0.7) * 0.36 + 0.22;
-        p.y += p.vy * 0.9;
-      } else if (activePhase === "fajar" || activePhase === "senja") {
-        p.x += Math.sin(p.phase * 0.6) * 0.22 + 0.12;
-        p.y -= p.vy * 0.55;
-      } else {
-        p.x += p.vx * 0.15;
-        p.y += p.vy * 0.08;
-      }
-
-      if (p.y < -20) p.y = H + 20;
-      if (p.y > H + 20) p.y = -20;
-      if (p.x < -20) p.x = W + 20;
-      if (p.x > W + 20) p.x = -20;
-
-      const alpha = p.a * (0.55 + 0.45 * Math.sin(p.phase));
-      ctx.save();
-      if (specialMode === "lantern") {
-        ctx.fillStyle = `rgba(246,185,126,${alpha})`;
-        ctx.shadowColor = "rgba(246,185,126,0.8)";
-        ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 0.78, p.r, 0, 0, Math.PI * 2); ctx.fill();
-      } else if (specialMode === "petal") {
-        ctx.translate(p.x, p.y); ctx.rotate(p.phase);
-        ctx.fillStyle = `rgba(255,212,220,${alpha})`;
-        ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-      } else if (specialMode === "firefly") {
-        ctx.fillStyle = `rgba(170,248,186,${alpha})`;
-        ctx.shadowColor = "rgba(110,231,183,0.9)";
-        ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-      } else if (specialMode === "sparkle") {
-        ctx.fillStyle = `rgba(255,250,224,${alpha})`;
-        ctx.translate(p.x, p.y);
-        const s = p.r * 1.5;
-        ctx.beginPath();
-        ctx.moveTo(0, -s); ctx.quadraticCurveTo(0, 0, s, 0); ctx.quadraticCurveTo(0, 0, 0, s);
-        ctx.quadraticCurveTo(0, 0, -s, 0); ctx.quadraticCurveTo(0, 0, 0, -s);
-        ctx.fill();
-      } else if (activePhase === "siang") {
-        if (p.kind === 0) {
-          ctx.fillStyle = `rgba(255,255,255,${alpha * 0.92})`;
-          ctx.shadowColor = "rgba(255,252,232,0.85)";
-          ctx.shadowBlur = 7;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.05, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.translate(p.x, p.y); ctx.rotate(p.phase * 0.8);
-          ctx.fillStyle = p.kind === 1 ? `rgba(44,110,99,${alpha * 0.56})` : `rgba(255,244,210,${alpha * 0.82})`;
-          ctx.beginPath(); ctx.ellipse(0, 0, p.r * 2.1, p.r * 0.65, 0, 0, Math.PI * 2); ctx.fill();
-        }
-      } else if (activePhase === "fajar") {
-        ctx.fillStyle = p.kind === 0 ? `rgba(255,244,214,${alpha * 0.85})` : `rgba(246,185,126,${alpha * 0.72})`;
-        ctx.shadowColor = "rgba(246,185,126,0.55)"; ctx.shadowBlur = 7;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.95, 0, Math.PI * 2); ctx.fill();
-      } else if (activePhase === "senja") {
-        if (p.kind === 0) {
-          ctx.translate(p.x, p.y); ctx.rotate(p.phase);
-          ctx.fillStyle = `rgba(253,186,164,${alpha * 0.72})`;
-          ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.6, p.r * 0.7, 0, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.fillStyle = `rgba(252,211,161,${alpha * 0.85})`;
-          ctx.shadowColor = "rgba(252,211,161,0.6)"; ctx.shadowBlur = 7;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        }
-      } else {
-        ctx.fillStyle = `rgba(236,250,255,${alpha})`;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        if (p.r > 2.0 && p.y < H * 0.62) {
-          ctx.strokeStyle = `rgba(186,248,228,${alpha * 0.7})`;
-          ctx.lineWidth = 0.8;
-          const fl = p.r * 2.8;
-          ctx.beginPath();
-          ctx.moveTo(p.x - fl, p.y); ctx.lineTo(p.x + fl, p.y);
-          ctx.moveTo(p.x, p.y - fl); ctx.lineTo(p.x, p.y + fl);
-          ctx.stroke();
-        }
-      }
-      ctx.restore();
-    });
-
-    if (!isSilent && (activePhase === "malam" || activePhase === "senja")) {
-      fireflies.forEach((f) => {
-        f.phase += f.speed;
-        f.x += f.vx + Math.sin(f.phase * 0.8) * 0.25;
-        f.y += f.vy + Math.cos(f.phase * 1.1) * 0.16;
-        if (f.x < -10) f.x = W + 10;
-        if (f.x > W + 10) f.x = -10;
-        if (f.y < H * 0.56) f.y = H * 0.92;
-        if (f.y > H * 0.97) f.y = H * 0.60;
-        const fa = 0.22 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(f.phase), 2);
-        ctx.save();
-        ctx.fillStyle = activePhase === "malam" ? `rgba(140,252,202,${fa})` : `rgba(255,222,164,${fa})`;
-        ctx.shadowColor = activePhase === "malam" ? "rgba(110,231,183,0.9)" : "rgba(246,185,126,0.9)";
-        ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      });
-    }
-
-    if (!isSilent && activePhase === "malam" && nowTs - lastShootAt > 5600 + Math.random() * 3800) {
-      lastShootAt = nowTs;
-      spawnShootingStar(false);
-    }
-    for (let i = shootingStars.length - 1; i >= 0; i--) {
-      const s = shootingStars[i];
-      s.x += s.vx; s.y += s.vy; s.life -= s.decay;
-      if (s.life <= 0) { shootingStars.splice(i, 1); continue; }
-      const mag = Math.hypot(s.vx, s.vy) || 1;
-      const tx = s.x - (s.vx / mag) * s.len;
-      const ty = s.y - (s.vy / mag) * s.len;
-      const g = ctx.createLinearGradient(tx, ty, s.x, s.y);
-      g.addColorStop(0, "rgba(110,231,183,0)");
-      g.addColorStop(0.7, `rgba(220,248,255,${s.life * 0.55})`);
-      g.addColorStop(1, `rgba(255,255,255,${s.life * 0.95})`);
-      ctx.save(); ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(s.x, s.y); ctx.stroke(); ctx.restore();
-    }
-
-    if (!isSilent && !raining && activePhase !== "malam" && birds.length === 0 && nowTs - lastBirdAt > 12000 + Math.random() * 6000) {
-      lastBirdAt = nowTs;
-      spawnBirdFlock(2 + Math.floor(Math.random() * 2));
-    }
-    for (let i = birds.length - 1; i >= 0; i--) {
-      const b = birds[i];
-      b.x += b.vx;
-      b.y += Math.sin(b.wingPhase * 0.45) * 0.14;
-      b.wingPhase += b.wingSpeed;
-      if (b.x < -120 || b.x > W + 120) { birds.splice(i, 1); continue; }
-      drawBird(b);
-    }
-
-    if (!isSilent && raining) {
-      const isLight = activePhase === "siang";
-      ctx.save();
-      ctx.strokeStyle = isLight ? "rgba(44, 108, 122, 0.30)" : "rgba(214, 238, 255, 0.42)";
-      ctx.lineWidth = 1.05; ctx.lineCap = "round";
-      ctx.beginPath();
-      drops.forEach((d) => {
-        const slant = d.len * 0.22;
-        d.y += d.vy; d.x -= d.vy * 0.22;
-        if (d.y >= d.targetY || d.y > H + 10) {
-          if (ripples.length < 24) ripples.push({ x: d.x, y: Math.min(H - 6, d.targetY), rx: 2, maxRx: 14 + Math.random() * 14, life: 0.72 });
-          if (splashes.length < 32) splashes.push({ x: d.x, y: Math.min(H - 6, d.targetY), vx: (Math.random() - 0.5) * 1.4, vy: -(1.0 + Math.random() * 1.2), life: 0.65 });
-          d.y = -24 - Math.random() * 40;
-          d.x = Math.random() * (W + 160);
-          d.targetY = H * (0.70 + Math.random() * 0.27);
-        }
-        ctx.moveTo(d.x, d.y);
-        ctx.lineTo(d.x - slant, d.y + d.len);
-      });
-      ctx.stroke();
-
-      for (let i = ripples.length - 1; i >= 0; i--) {
-        const rp = ripples[i];
-        rp.rx += 0.42; rp.life -= 0.018;
-        if (rp.life <= 0 || rp.rx >= rp.maxRx) { ripples.splice(i, 1); continue; }
-        ctx.strokeStyle = isLight ? `rgba(255, 255, 255, ${rp.life * 0.72})` : `rgba(186, 240, 255, ${rp.life * 0.58})`;
-        ctx.lineWidth = 1.0;
-        ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.rx, rp.rx * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
-      }
-      for (let i = splashes.length - 1; i >= 0; i--) {
-        const sp = splashes[i];
-        sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.14; sp.life -= 0.045;
-        if (sp.life <= 0) { splashes.splice(i, 1); continue; }
-        ctx.fillStyle = isLight ? `rgba(255, 255, 255, ${sp.life * 0.72})` : `rgba(218, 244, 255, ${sp.life * 0.72})`;
-        ctx.beginPath(); ctx.arc(sp.x, sp.y, 1.3, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    for (let i = cursorSparks.length - 1; i >= 0; i--) {
-      const cs = cursorSparks[i];
-      cs.x += cs.vx; cs.y += cs.vy; cs.life -= 0.028;
-      if (cs.life <= 0) { cursorSparks.splice(i, 1); continue; }
-      ctx.save();
-      ctx.fillStyle = activePhase === "siang"
-        ? `rgba(44, 110, 99, ${cs.life * 0.52})`
-        : activePhase === "malam"
-          ? `rgba(110, 231, 183, ${cs.life * 0.78})`
-          : `rgba(253, 214, 164, ${cs.life * 0.78})`;
-      ctx.beginPath(); ctx.arc(cs.x, cs.y, cs.r * cs.life, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-
-    rafId = requestAnimationFrame(tick);
-  }
-
-  function wake() {
-    if (!rafId && !document.hidden && state.motion) {
-      rafId = requestAnimationFrame(tick);
-    }
-  }
-  wakeParticlesFn = wake;
-  document.addEventListener("visibilitychange", wake);
-  wake();
+  wakeParticlesFn = () => livingScene?.wake();
+  phaseTransitionFn = (phase) => livingScene?.onPhaseChange(phase);
 }
 
 /* ---------- 16. Splash Screen, Paralaks Latar & Cahaya Kursor (Idle-Stop rAF) ---------- */

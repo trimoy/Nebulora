@@ -67,8 +67,9 @@ Seluruh elemen kaca buram (*glassmorphism*), garis tepi, partikel, dan pendar ca
 * **Senja:** `16:30 – 18:30`
 * **Malam:** `18:30 – 04:30`
 
-## Keputusan Final Sprint 1 & Arsitektur Berikutnya
-* **Zen Mode:** Tetap menyisakan pemandangan + *pill* cuaca (`#weatherPill`) dan tombol *Tampilkan UI*.
-* **Mode Hening Nyepi:** Membisukan **seluruh** audio aplikasi termasuk lonceng, lanskap suara, dan **Azan**.
-* **Audio Alam:** Menggunakan 5 lanskap suara prosedural Web Audio API (bebas cipta, *offline*, 0 KB).
+## Keputusan Final Sprint 1, Pemandangan Hidup Hybrid & Arsitektur Berikutnya
+* **Zen Mode:** Tetap menyisakan pemandangan hidup + *pill* cuaca (`#weatherPill`) dan tombol *Tampilkan UI*.
+* **Mode Hening Nyepi:** Membisukan **seluruh** audio aplikasi termasuk lonceng, lanskap suara, efek tetes air danau, dan **Azan**.
+* **Audio Alam:** Menggunakan 5 lanskap suara prosedural Web Audio API (bebas cipta, *offline*, 0 KB) + suara percikan tetes air lembut saat danau disentuh.
+* **Pemandangan Hidup Hybrid (`sky.js` & `living-scene.js`):** Melapisi 4 lukisan `.webp` Drive asli dengan awan *wispy* parallax, pohon cemara tepi organik berayun tertiup angin, riak gelombang air interaktif (klik/sentuh/seret danau), pencahayaan matahari/bulan real-time, cakram fase bulan astronomis (ditampilkan ringkas di dalam **`#weatherPopover`** dan **`Observatorium` → `#obsDateLine`**), burung langit tinggi, kupu-kupu tepi hutan, kunang-kunang, bintang jatuh, hujan miring, dan kilat jauh saat badai petir.
 * **Ruang Belajar & 4 Sub-Ruang (Rencana Berikutnya):** Menggunakan pola **single-tab SPA router** (tetap 1 tab browser dengan transisi ruang dan *breadcrumb* kembali ke Ruang Utama).

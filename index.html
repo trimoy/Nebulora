@@ -24,8 +24,8 @@
   <!-- Async non-render-blocking Google Fonts agar first paint instan -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@300;400&family=Inter:wght@300;400;500;600&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Marcellus&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@300;400&family=Inter:wght@300;400;500;600&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Marcellus&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" /></noscript>
-  <link rel="stylesheet" href="./styles.css?v=20261230c" />
-  <link rel="stylesheet" href="./animations.css?v=20261230c" />
+  <link rel="stylesheet" href="./styles.css?v=20261230e" />
+  <link rel="stylesheet" href="./animations.css?v=20261230e" />
 </head>
 <body>
   <!-- Splash Screen Awal (orbit ring menggambar diri -> bintang menyala -> memudar) -->
@@ -190,6 +190,13 @@
       <div class="wp-stat"><span>Angin</span><strong id="wpWind">11 km/j</strong></div>
     </div>
     <p class="wp-next-phase" id="wpNextPhase">Fajar mulai 04:30</p>
+    <div class="wp-moon-row" id="wpMoonRow">
+      <span class="wp-moon-disc" id="wpMoonDisc" aria-hidden="true"></span>
+      <div class="wp-moon-text">
+        <strong id="wpMoonName">Kuartir Terakhir · 54%</strong>
+        <span id="wpMoonNext">Bulan Baru ±8 hari</span>
+      </div>
+    </div>
     <div class="wp-fx-block">
       <span class="wp-fx-label">Efek Cuaca</span>
       <div class="pill-group wp-fx-pills" id="wpWeatherFx">
@@ -588,6 +595,6 @@
   <!-- Audio Azan -->
   <audio id="azanAudio" preload="none" src="./assets/audio/azan.mp3"></audio>
 
-  <script type="module" src="./app.js?v=20261230c"></script>
+  <script type="module" src="./app.js?v=20261230e"></script>
 </body>
 </html>

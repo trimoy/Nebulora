@@ -131,7 +131,7 @@ body:not(.reduce-motion) .atmosphere-layer {
   pointer-events: none;
   z-index: 1;
   overflow: hidden;
-  opacity: 0.48;
+  opacity: 0.34;
   transition: opacity 900ms var(--ease-calm);
 }
 .mist-layer::before,
@@ -176,10 +176,10 @@ body:not(.reduce-motion) .atmosphere-layer {
     radial-gradient(36% 66% at 25% 58%, rgba(253, 224, 182, 0.28), transparent 74%),
     radial-gradient(34% 60% at 75% 52%, rgba(246, 185, 126, 0.22), transparent 74%);
 }
-body.weather-mist .mist-layer { opacity: 0.92; }
-body.weather-rain .mist-layer { opacity: 0.72; }
-body.weather-clear .mist-layer { opacity: 0.26; }
-body.nyepi-silent .mist-layer { opacity: 0.16; }
+body.weather-mist .mist-layer { opacity: 0.78; }
+body.weather-rain .mist-layer { opacity: 0.56; }
+body.weather-clear .mist-layer { opacity: 0.18; }
+body.nyepi-silent .mist-layer { opacity: 0.12; }
 
 body:not(.reduce-motion) .mist-layer::before {
   animation: cloudDriftSlow 34s ease-in-out infinite alternate;
@@ -205,7 +205,7 @@ body:not(.reduce-motion) .mist-layer::after {
   pointer-events: none;
   z-index: 1;
   transform-origin: 72% -10%;
-  opacity: 0.52;
+  opacity: 0.34;
   transition: opacity 900ms var(--ease-calm);
   background: conic-gradient(
     from 196deg at 72% -6%,
@@ -220,7 +220,7 @@ body:not(.reduce-motion) .mist-layer::after {
   filter: blur(8px);
 }
 [data-phase="fajar"] .sunray-layer {
-  opacity: 0.44;
+  opacity: 0.28;
   background: conic-gradient(
     from 182deg at 52% 4%,
     transparent 0deg,
@@ -231,7 +231,7 @@ body:not(.reduce-motion) .mist-layer::after {
   );
 }
 [data-phase="senja"] .sunray-layer {
-  opacity: 0.48;
+  opacity: 0.30;
   background: conic-gradient(
     from 185deg at 42% 8%,
     transparent 0deg,
@@ -242,7 +242,7 @@ body:not(.reduce-motion) .mist-layer::after {
   );
 }
 [data-phase="malam"] .sunray-layer {
-  opacity: 0.28;
+  opacity: 0.18;
   background: conic-gradient(
     from 196deg at 76% -8%,
     transparent 0deg,
@@ -252,17 +252,17 @@ body:not(.reduce-motion) .mist-layer::after {
     transparent 50deg
   );
 }
-body.weather-rain .sunray-layer { opacity: 0.10; }
-body.weather-mist .sunray-layer { opacity: 0.20; }
-body.nyepi-silent .sunray-layer { opacity: 0.06; }
+body.weather-rain .sunray-layer { opacity: 0.08; }
+body.weather-mist .sunray-layer { opacity: 0.16; }
+body.nyepi-silent .sunray-layer { opacity: 0.05; }
 
 body:not(.reduce-motion) .sunray-layer {
   animation: sunraySway 14s ease-in-out infinite alternate;
 }
 @keyframes sunraySway {
-  0% { transform: rotate(-3deg) scale(1); opacity: 0.36; }
-  50% { transform: rotate(2.5deg) scale(1.04); opacity: 0.62; }
-  100% { transform: rotate(5deg) scale(1.01); opacity: 0.40; }
+  0% { transform: rotate(-3deg) scale(1); }
+  50% { transform: rotate(2.5deg) scale(1.04); }
+  100% { transform: rotate(5deg) scale(1.01); }
 }
 
 /* Pantulan Cahaya Air Danau (Water Shimmer) */
@@ -275,7 +275,7 @@ body:not(.reduce-motion) .sunray-layer {
   pointer-events: none;
   z-index: 1;
   overflow: hidden;
-  opacity: 0.56;
+  opacity: 0.38;
   background:
     repeating-linear-gradient(
       180deg,
@@ -325,14 +325,14 @@ body:not(.reduce-motion) .sunray-layer {
       transparent 26px
     );
 }
-body.nyepi-silent .water-shimmer { opacity: 0.18; }
+body.nyepi-silent .water-shimmer { opacity: 0.14; }
 body:not(.reduce-motion) .water-shimmer {
   animation: waterPulse 5.2s ease-in-out infinite alternate;
 }
 @keyframes waterPulse {
-  0% { transform: translate3d(-1.2%, 0, 0) scaleY(0.96); opacity: 0.36; }
-  50% { transform: translate3d(1.2%, 1%, 0) scaleY(1.04); opacity: 0.68; }
-  100% { transform: translate3d(-0.6%, 0, 0) scaleY(0.98); opacity: 0.44; }
+  0% { transform: translate3d(-1.2%, 0, 0) scaleY(0.96); }
+  50% { transform: translate3d(1.2%, 1%, 0) scaleY(1.04); }
+  100% { transform: translate3d(-0.6%, 0, 0) scaleY(0.98); }
 }
 
 /* Cahaya Mengikuti Kursor (Khusus Desktop pointer: fine) */

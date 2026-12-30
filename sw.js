@@ -1,10 +1,12 @@
-const CACHE_VERSION = "nebulora-v20261230c";
+const CACHE_VERSION = "nebulora-v20261230e";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./animations.css",
   "./app.js",
+  "./sky.js",
+  "./living-scene.js",
   "./events.js",
   "./quotes.js",
   "./typography.js",
